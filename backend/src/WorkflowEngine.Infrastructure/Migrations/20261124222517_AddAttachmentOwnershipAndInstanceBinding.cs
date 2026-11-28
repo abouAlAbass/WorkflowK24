@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -18,14 +18,12 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "SubmissionId",
                 table: "FormAttachments",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "WorkflowInstanceId",
                 table: "FormAttachments",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 

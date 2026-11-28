@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -14,20 +15,17 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<DateTime>(
                 name: "SuspendedAt",
                 table: "WorkflowInstances",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "SuspendedFromStatus",
                 table: "WorkflowInstances",
-                type: "nvarchar(30)",
                 maxLength: 30,
                 nullable: true);
 
             migrationBuilder.AddColumn<int>(
                 name: "Version",
                 table: "WorkflowInstances",
-                type: "int",
                 nullable: false,
                 defaultValue: 1);
 
@@ -35,11 +33,11 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "CommandLogs",
                 columns: table => new
                 {
-                    CommandId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    InstanceId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    CommandType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ResultJson = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    CommandId = table.Column<Guid>(nullable: false),
+                    InstanceId = table.Column<string>(maxLength: 50, nullable: false),
+                    CommandType = table.Column<string>(maxLength: 50, nullable: false),
+                    ResultJson = table.Column<string>(nullable: false),
+                    CreatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -56,16 +54,17 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "InstanceEvents",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    InstanceId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Seq = table.Column<int>(type: "int", nullable: false),
-                    Type = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    NodeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    ActorId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    ActorType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    PayloadJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    Id = table.Column<long>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    InstanceId = table.Column<string>(maxLength: 50, nullable: false),
+                    Seq = table.Column<int>(nullable: false),
+                    Type = table.Column<string>(maxLength: 100, nullable: false),
+                    NodeId = table.Column<string>(maxLength: 100, nullable: true),
+                    ActorId = table.Column<string>(maxLength: 255, nullable: true),
+                    ActorType = table.Column<string>(maxLength: 50, nullable: false),
+                    PayloadJson = table.Column<string>(nullable: true),
+                    CreatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {

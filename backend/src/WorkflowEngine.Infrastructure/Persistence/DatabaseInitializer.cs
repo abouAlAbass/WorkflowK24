@@ -28,7 +28,7 @@ public static class DatabaseInitializer
         {
             if (context.Database.IsRelational())
             {
-                if (context.Database.IsSqlServer())
+                if (context.Database.IsSqlServer() || context.Database.IsNpgsql())
                 {
                     var pendingMigrations = (await context.Database.GetPendingMigrationsAsync()).ToList();
                     if (pendingMigrations.Count > 0)

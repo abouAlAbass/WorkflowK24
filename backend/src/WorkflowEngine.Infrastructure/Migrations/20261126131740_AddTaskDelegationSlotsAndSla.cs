@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -14,46 +15,39 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<DateTime>(
                 name: "ClaimedAt",
                 table: "WorkflowTasks",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "ClaimedByUserId",
                 table: "WorkflowTasks",
-                type: "nvarchar(255)",
                 maxLength: 255,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "CompletedByUserId",
                 table: "WorkflowTasks",
-                type: "nvarchar(255)",
                 maxLength: 255,
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "DueAt",
                 table: "WorkflowTasks",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "EscalatedAt",
                 table: "WorkflowTasks",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "OnBehalfOfUserId",
                 table: "WorkflowTasks",
-                type: "nvarchar(255)",
                 maxLength: 255,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "OriginalAssigneeId",
                 table: "WorkflowTasks",
-                type: "nvarchar(255)",
                 maxLength: 255,
                 nullable: false,
                 defaultValue: "");
@@ -61,7 +55,6 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "OriginalAssigneeType",
                 table: "WorkflowTasks",
-                type: "nvarchar(20)",
                 maxLength: 20,
                 nullable: false,
                 defaultValue: "User");
@@ -69,13 +62,11 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<int>(
                 name: "QuorumCount",
                 table: "WorkflowTasks",
-                type: "int",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "ResolutionPolicy",
                 table: "WorkflowTasks",
-                type: "nvarchar(30)",
                 maxLength: 30,
                 nullable: false,
                 defaultValue: "Single");
@@ -84,16 +75,16 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "DelegationRules",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                    DelegatorId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    DelegateId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Scope = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false, defaultValue: "*"),
-                    ValidFrom = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ValidTo = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Active = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
-                    Reason = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    CreatedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    Id = table.Column<string>(maxLength: 64, nullable: false),
+                    DelegatorId = table.Column<string>(maxLength: 255, nullable: false),
+                    DelegateId = table.Column<string>(maxLength: 255, nullable: false),
+                    Scope = table.Column<string>(maxLength: 255, nullable: false, defaultValue: "*"),
+                    ValidFrom = table.Column<DateTime>(nullable: false),
+                    ValidTo = table.Column<DateTime>(nullable: false),
+                    Active = table.Column<bool>(nullable: false, defaultValue: true),
+                    Reason = table.Column<string>(maxLength: 1000, nullable: true),
+                    CreatedBy = table.Column<string>(maxLength: 255, nullable: false),
+                    CreatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -104,16 +95,17 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "TaskAssignments",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TaskId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    Action = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: false),
-                    FromAssigneeId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    ToAssigneeId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    ToAssigneeType = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    ActorUserId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Reason = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    Id = table.Column<long>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    TaskId = table.Column<string>(maxLength: 50, nullable: false),
+                    Action = table.Column<string>(maxLength: 40, nullable: false),
+                    FromAssigneeId = table.Column<string>(maxLength: 255, nullable: true),
+                    ToAssigneeId = table.Column<string>(maxLength: 255, nullable: false),
+                    ToAssigneeType = table.Column<string>(maxLength: 20, nullable: false),
+                    ActorUserId = table.Column<string>(maxLength: 255, nullable: false),
+                    Reason = table.Column<string>(maxLength: 1000, nullable: true),
+                    CreatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -130,18 +122,19 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "TaskSlots",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TaskId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    AssigneeUserId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
-                    Outcome = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Comments = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ClaimedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CompletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CompletedByUserId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    OnBehalfOfUserId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    Id = table.Column<long>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    TaskId = table.Column<string>(maxLength: 50, nullable: false),
+                    AssigneeUserId = table.Column<string>(maxLength: 255, nullable: false),
+                    Status = table.Column<string>(maxLength: 30, nullable: false),
+                    Outcome = table.Column<string>(maxLength: 100, nullable: true),
+                    Comments = table.Column<string>(nullable: true),
+                    ClaimedAt = table.Column<DateTime>(nullable: true),
+                    CompletedAt = table.Column<DateTime>(nullable: true),
+                    CompletedByUserId = table.Column<string>(maxLength: 255, nullable: true),
+                    OnBehalfOfUserId = table.Column<string>(maxLength: 255, nullable: true),
+                    CreatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {

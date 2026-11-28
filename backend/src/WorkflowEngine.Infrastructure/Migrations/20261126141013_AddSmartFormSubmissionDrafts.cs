@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -14,7 +14,6 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "Status",
                 table: "SmartFormSubmissions",
-                type: "nvarchar(32)",
                 maxLength: 32,
                 nullable: false,
                 defaultValue: "Submitted");
@@ -22,7 +21,6 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<DateTime>(
                 name: "UpdatedAt",
                 table: "SmartFormSubmissions",
-                type: "datetime2",
                 nullable: false,
                 defaultValueSql: "CURRENT_TIMESTAMP");
 

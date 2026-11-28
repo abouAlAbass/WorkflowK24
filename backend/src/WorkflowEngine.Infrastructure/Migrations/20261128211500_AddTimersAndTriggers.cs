@@ -14,39 +14,33 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "WaitingNodeId",
                 table: "WorkflowInstances",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "WakeUpAt",
                 table: "WorkflowInstances",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "CronExpression",
                 table: "WorkflowDefinitions",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "LastCronTriggeredAt",
                 table: "WorkflowDefinitions",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "TriggerConfigJson",
                 table: "WorkflowDefinitions",
-                type: "nvarchar(max)",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "WebhookSecretEncrypted",
                 table: "WorkflowDefinitions",
-                type: "nvarchar(max)",
                 nullable: true);
 
             migrationBuilder.CreateIndex(

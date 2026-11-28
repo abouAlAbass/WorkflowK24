@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -14,24 +14,20 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "MetadataJson",
                 table: "WorkflowTasks",
-                type: "nvarchar(max)",
                 nullable: true);
 
             migrationBuilder.AlterColumn<string>(
                 name: "BaseUrl",
                 table: "Connections",
-                type: "nvarchar(1000)",
                 maxLength: 1000,
                 nullable: false,
                 defaultValue: "",
                 oldClrType: typeof(string),
-                oldType: "nvarchar(1000)",
                 oldMaxLength: 1000);
 
             migrationBuilder.AddColumn<string>(
                 name: "AuthMode",
                 table: "Connections",
-                type: "nvarchar(50)",
                 maxLength: 50,
                 nullable: false,
                 defaultValue: "static");
@@ -39,20 +35,17 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "EncryptedCredentialsJson",
                 table: "Connections",
-                type: "nvarchar(max)",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "ExternalSecretKey",
                 table: "Connections",
-                type: "nvarchar(500)",
                 maxLength: 500,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "SecretSource",
                 table: "Connections",
-                type: "nvarchar(50)",
                 maxLength: 50,
                 nullable: false,
                 defaultValue: "internal_encrypted");
@@ -60,7 +53,6 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "ServiceType",
                 table: "Connections",
-                type: "nvarchar(50)",
                 maxLength: 50,
                 nullable: false,
                 defaultValue: "rest");
@@ -69,14 +61,14 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "ConnectionPermissions",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ConnectionId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    SubjectType = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    SubjectId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    CanUse = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    CanManage = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    ConnectionId = table.Column<string>(maxLength: 100, nullable: false),
+                    SubjectType = table.Column<string>(maxLength: 20, nullable: false),
+                    SubjectId = table.Column<string>(maxLength: 255, nullable: false),
+                    CanUse = table.Column<bool>(nullable: false, defaultValue: false),
+                    CanManage = table.Column<bool>(nullable: false, defaultValue: false),
+                    CreatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {
@@ -93,11 +85,11 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "UserConnectionCredentials",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    UserId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    ConnectionId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    EncryptedSecretJson = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    UserId = table.Column<string>(maxLength: 255, nullable: false),
+                    ConnectionId = table.Column<string>(maxLength: 100, nullable: false),
+                    EncryptedSecretJson = table.Column<string>(nullable: false),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {
@@ -164,11 +156,9 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AlterColumn<string>(
                 name: "BaseUrl",
                 table: "Connections",
-                type: "nvarchar(1000)",
                 maxLength: 1000,
                 nullable: false,
                 oldClrType: typeof(string),
-                oldType: "nvarchar(1000)",
                 oldMaxLength: 1000,
                 oldDefaultValue: "");
         }

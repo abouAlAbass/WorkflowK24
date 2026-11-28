@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -14,20 +15,20 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "ExecutionStackJson",
                 table: "WorkflowInstances",
-                type: "nvarchar(max)",
                 nullable: true);
 
             migrationBuilder.CreateTable(
                 name: "SmartObjectRecords",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    SmartObjectId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    RecordKey = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    DataJson = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: "{}"),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<long>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    SmartObjectId = table.Column<string>(maxLength: 100, nullable: false),
+                    RecordKey = table.Column<string>(maxLength: 150, nullable: false),
+                    DataJson = table.Column<string>(nullable: false, defaultValue: "{}"),
+                    CreatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {
@@ -38,15 +39,15 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "SmartObjects",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    DisplayName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    Category = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, defaultValue: "Custom"),
-                    RecordsCount = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
-                    FieldsJson = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: "[]"),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    Name = table.Column<string>(maxLength: 150, nullable: false),
+                    DisplayName = table.Column<string>(maxLength: 255, nullable: false),
+                    Description = table.Column<string>(maxLength: 1000, nullable: true),
+                    Category = table.Column<string>(maxLength: 100, nullable: false, defaultValue: "Custom"),
+                    RecordsCount = table.Column<int>(nullable: false, defaultValue: 0),
+                    FieldsJson = table.Column<string>(nullable: false, defaultValue: "[]"),
+                    CreatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {
@@ -57,10 +58,10 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "SystemSettings",
                 columns: table => new
                 {
-                    Key = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Value = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: ""),
-                    Category = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, defaultValue: "General"),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Key = table.Column<string>(maxLength: 150, nullable: false),
+                    Value = table.Column<string>(nullable: false, defaultValue: ""),
+                    Category = table.Column<string>(maxLength: 100, nullable: false, defaultValue: "General"),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {
@@ -71,16 +72,16 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "SystemUsers",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    PasswordHash = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false, defaultValue: ""),
-                    Role = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, defaultValue: "End User"),
-                    Group = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, defaultValue: "General"),
-                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false, defaultValue: "Active"),
-                    AvatarUrl = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    Name = table.Column<string>(maxLength: 150, nullable: false),
+                    Email = table.Column<string>(maxLength: 255, nullable: false),
+                    PasswordHash = table.Column<string>(maxLength: 500, nullable: false, defaultValue: ""),
+                    Role = table.Column<string>(maxLength: 100, nullable: false, defaultValue: "End User"),
+                    Group = table.Column<string>(maxLength: 100, nullable: false, defaultValue: "General"),
+                    Status = table.Column<string>(maxLength: 50, nullable: false, defaultValue: "Active"),
+                    AvatarUrl = table.Column<string>(maxLength: 1000, nullable: true),
+                    CreatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {

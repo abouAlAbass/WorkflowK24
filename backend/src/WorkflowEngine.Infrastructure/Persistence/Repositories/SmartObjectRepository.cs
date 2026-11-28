@@ -101,16 +101,29 @@ public class SmartObjectRepository : ISmartObjectRepository
         int safePage = Math.Max(1, page);
         int safePageSize = Math.Clamp(pageSize, 1, 100);
 
-        IQueryable<SmartObjectRecordEntity> dbQuery = _context.SmartObjectRecords
-            .AsNoTracking()
-            .Where(r => r.SmartObjectId == smartObjectId);
+        IQueryable<SmartObjectRecordEntity> dbQuery;
 
-        if (!string.IsNullOrWhiteSpace(query))
+        if (!string.IsNullOrWhiteSpace(query) && _context.Database.IsNpgsql())
         {
-            string normalized = query.Trim().ToLowerInvariant();
-            dbQuery = dbQuery.Where(r =>
-                r.DataJson.ToLower().Contains(normalized) ||
-                r.RecordKey.ToLower().Contains(normalized));
+            string pattern = $"%{query.Trim()}%";
+            dbQuery = _context.SmartObjectRecords
+                .FromSqlInterpolated(
+                    $"""SELECT * FROM "SmartObjectRecords" WHERE "SmartObjectId" = {smartObjectId} AND ("DataJson"::text ILIKE {pattern} OR "RecordKey" ILIKE {pattern})""")
+                .AsNoTracking();
+        }
+        else
+        {
+            dbQuery = _context.SmartObjectRecords
+                .AsNoTracking()
+                .Where(r => r.SmartObjectId == smartObjectId);
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                string normalized = query.Trim().ToLowerInvariant();
+                dbQuery = dbQuery.Where(r =>
+                    r.DataJson.ToLower().Contains(normalized) ||
+                    r.RecordKey.ToLower().Contains(normalized));
+            }
         }
 
         int totalCount = await dbQuery.CountAsync(ct);

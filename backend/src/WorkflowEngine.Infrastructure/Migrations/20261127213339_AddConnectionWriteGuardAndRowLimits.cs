@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -13,14 +13,12 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<bool>(
                 name: "AllowWrite",
                 table: "Connections",
-                type: "bit",
                 nullable: false,
                 defaultValue: false);
 
             migrationBuilder.AddColumn<int>(
                 name: "MaxRows",
                 table: "Connections",
-                type: "int",
                 nullable: false,
                 defaultValue: 200);
         }
