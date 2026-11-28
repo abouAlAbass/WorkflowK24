@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -13,21 +13,18 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<int>(
                 name: "Version",
                 table: "WorkflowTasks",
-                type: "int",
                 nullable: false,
                 defaultValue: 1);
 
             migrationBuilder.AddColumn<string>(
                 name: "IdempotencyKey",
                 table: "SmartFormSubmissions",
-                type: "nvarchar(128)",
                 maxLength: 128,
                 nullable: true);
 
             migrationBuilder.AddColumn<int>(
                 name: "Version",
                 table: "SmartForms",
-                type: "int",
                 nullable: false,
                 defaultValue: 1);
 
@@ -36,7 +33,7 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 table: "SmartFormSubmissions",
                 columns: new[] { "SmartFormId", "IdempotencyKey" },
                 unique: true,
-                filter: "[IdempotencyKey] IS NOT NULL");
+                filter: "\"IdempotencyKey\" IS NOT NULL");
         }
 
         /// <inheritdoc />

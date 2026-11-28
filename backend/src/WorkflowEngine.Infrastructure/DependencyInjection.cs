@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
@@ -39,15 +40,20 @@ public static class DependencyInjection
         }
 
         var normalizedProvider = provider.Trim().ToLowerInvariant();
-        if (normalizedProvider != "postgresql" && normalizedProvider != "sqlserver")
+        var canonicalProvider = normalizedProvider switch
         {
-            throw new InvalidOperationException(
-                $"Unsupported database provider '{provider}'. Supported providers are 'PostgreSql' and 'SqlServer'.");
-        }
+            "postgres" or "postgresql" or "npgsql" => "postgresql",
+            "sqlserver" or "mssql" => "sqlserver",
+            _ => throw new InvalidOperationException(
+                $"Unsupported database provider '{provider}'. Supported providers are 'PostgreSql' (or 'postgres') and 'SqlServer'.")
+        };
 
         services.AddDbContext<WorkflowEngineDbContext>(options =>
         {
-            switch (provider.Trim().ToLowerInvariant())
+            // Shared model snapshot supports both SQL Server and PostgreSQL migrations.
+            options.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
+
+            switch (canonicalProvider)
             {
                 case "postgresql":
                     options.UseNpgsql(connectionString, npgsqlOptions =>
@@ -64,10 +70,6 @@ public static class DependencyInjection
                         sqlServerOptions.EnableRetryOnFailure(3);
                     });
                     break;
-
-                default:
-                    throw new InvalidOperationException(
-                        $"Unsupported database provider '{provider}'. Supported providers are 'PostgreSql' and 'SqlServer'.");
             }
         });
 

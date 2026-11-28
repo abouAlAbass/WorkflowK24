@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -15,14 +15,14 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "FormAttachments",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    FileName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    ContentType = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    SizeBytes = table.Column<long>(type: "bigint", nullable: false),
-                    StoragePath = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
-                    Sha256Hash = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
-                    UploadedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    UploadedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    FileName = table.Column<string>(maxLength: 255, nullable: false),
+                    ContentType = table.Column<string>(maxLength: 150, nullable: false),
+                    SizeBytes = table.Column<long>(nullable: false),
+                    StoragePath = table.Column<string>(maxLength: 500, nullable: false),
+                    Sha256Hash = table.Column<string>(maxLength: 128, nullable: false),
+                    UploadedBy = table.Column<string>(maxLength: 255, nullable: false),
+                    UploadedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {
@@ -33,18 +33,18 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "SmartForms",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Title = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    Category = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, defaultValue: "General"),
-                    LinkedSmartObjectId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    LinkedWorkflowKey = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false, defaultValue: "Published"),
-                    FieldsJson = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: "[]"),
-                    SubmissionsCount = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    Name = table.Column<string>(maxLength: 150, nullable: false),
+                    Title = table.Column<string>(maxLength: 255, nullable: false),
+                    Description = table.Column<string>(maxLength: 1000, nullable: true),
+                    Category = table.Column<string>(maxLength: 100, nullable: false, defaultValue: "General"),
+                    LinkedSmartObjectId = table.Column<string>(maxLength: 100, nullable: true),
+                    LinkedWorkflowKey = table.Column<string>(maxLength: 100, nullable: true),
+                    Status = table.Column<string>(maxLength: 50, nullable: false, defaultValue: "Published"),
+                    FieldsJson = table.Column<string>(nullable: false, defaultValue: "[]"),
+                    SubmissionsCount = table.Column<int>(nullable: false, defaultValue: 0),
+                    CreatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {
@@ -55,12 +55,12 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "SmartFormSubmissions",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    SmartFormId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    SubmittedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    DataJson = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: "{}"),
-                    LinkedInstanceId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    SubmittedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    SmartFormId = table.Column<string>(maxLength: 100, nullable: false),
+                    SubmittedBy = table.Column<string>(maxLength: 255, nullable: false),
+                    DataJson = table.Column<string>(nullable: false, defaultValue: "{}"),
+                    LinkedInstanceId = table.Column<string>(maxLength: 100, nullable: true),
+                    SubmittedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {

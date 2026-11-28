@@ -13,14 +13,12 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "EncryptedTotpSecret",
                 table: "SystemUsers",
-                type: "nvarchar(2000)",
                 maxLength: 2000,
                 nullable: true);
 
             migrationBuilder.AddColumn<bool>(
                 name: "IsMfaEnabled",
                 table: "SystemUsers",
-                type: "bit",
                 nullable: false,
                 defaultValue: false);
         }

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -13,14 +13,12 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "RulesJson",
                 table: "SmartFormVersions",
-                type: "nvarchar(max)",
                 nullable: false,
                 defaultValue: "[]");
 
             migrationBuilder.AddColumn<string>(
                 name: "RulesJson",
                 table: "SmartForms",
-                type: "nvarchar(max)",
                 nullable: false,
                 defaultValue: "[]");
         }

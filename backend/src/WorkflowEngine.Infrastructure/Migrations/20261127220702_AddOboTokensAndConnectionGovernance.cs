@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -14,7 +14,6 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "HealthStatus",
                 table: "Connections",
-                type: "nvarchar(32)",
                 maxLength: 32,
                 nullable: false,
                 defaultValue: "Unknown");
@@ -22,45 +21,40 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "LastErrorSanitized",
                 table: "Connections",
-                type: "nvarchar(1000)",
                 maxLength: 1000,
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "LastRotatedAt",
                 table: "Connections",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "LastTestedAt",
                 table: "Connections",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "LastUsedAt",
                 table: "Connections",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "SecretExpiresAt",
                 table: "Connections",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.CreateTable(
                 name: "ConnectionEnvironmentConfigs",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ConnectionId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    EnvironmentName = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
-                    BaseUrlOverride = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    EncryptedCredentialsJsonOverride = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ExternalSecretKeyOverride = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    ConnectionId = table.Column<string>(maxLength: 100, nullable: false),
+                    EnvironmentName = table.Column<string>(maxLength: 32, nullable: false),
+                    BaseUrlOverride = table.Column<string>(maxLength: 1000, nullable: true),
+                    EncryptedCredentialsJsonOverride = table.Column<string>(nullable: true),
+                    ExternalSecretKeyOverride = table.Column<string>(maxLength: 500, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {
@@ -77,15 +71,15 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "ConnectionUsageLogs",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ConnectionId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    InstanceId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    WorkflowKey = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    NodeId = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
-                    ActorId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Success = table.Column<bool>(type: "bit", nullable: false),
-                    DurationMs = table.Column<long>(type: "bigint", nullable: false),
-                    ExecutedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    ConnectionId = table.Column<string>(maxLength: 100, nullable: false),
+                    InstanceId = table.Column<string>(maxLength: 100, nullable: true),
+                    WorkflowKey = table.Column<string>(maxLength: 150, nullable: true),
+                    NodeId = table.Column<string>(maxLength: 150, nullable: true),
+                    ActorId = table.Column<string>(maxLength: 255, nullable: false),
+                    Success = table.Column<bool>(nullable: false),
+                    DurationMs = table.Column<long>(nullable: false),
+                    ExecutedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {
@@ -102,13 +96,13 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "ExternalUserTokens",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    UserId = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    ProviderId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    EncryptedAccessToken = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    EncryptedRefreshToken = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ExpiresAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    UserId = table.Column<string>(maxLength: 150, nullable: false),
+                    ProviderId = table.Column<string>(maxLength: 100, nullable: false),
+                    EncryptedAccessToken = table.Column<string>(nullable: false),
+                    EncryptedRefreshToken = table.Column<string>(nullable: true),
+                    ExpiresAt = table.Column<DateTime>(nullable: false),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {

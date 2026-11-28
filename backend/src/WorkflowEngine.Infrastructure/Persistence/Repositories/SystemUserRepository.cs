@@ -54,7 +54,7 @@ public class SystemUserRepository : ISystemUserRepository
     {
         var normalizedEmail = email.Trim().ToLowerInvariant();
         return await _context.SystemUsers
-            .FirstOrDefaultAsync(u => u.Email == normalizedEmail, ct);
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail, ct);
     }
 
     public async Task<SystemUser> AddAsync(SystemUser user, CancellationToken ct = default)

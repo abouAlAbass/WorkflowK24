@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -14,28 +14,24 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "SmartFormVersionId",
                 table: "WorkflowInstances",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "SmartFormVersionId",
                 table: "SmartFormSubmissions",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "ActivePublishedVersionId",
                 table: "SmartForms",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<int>(
                 name: "LatestVersionNumber",
                 table: "SmartForms",
-                type: "int",
                 nullable: false,
                 defaultValue: 1);
 
@@ -43,14 +39,14 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "SmartFormVersions",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    SmartFormId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    VersionNumber = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
-                    FieldsJson = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: "[]"),
-                    PublishedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    PublishedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    SmartFormId = table.Column<string>(maxLength: 100, nullable: false),
+                    VersionNumber = table.Column<int>(nullable: false),
+                    Status = table.Column<string>(maxLength: 32, nullable: false),
+                    FieldsJson = table.Column<string>(nullable: false, defaultValue: "[]"),
+                    PublishedAt = table.Column<DateTime>(nullable: true),
+                    PublishedBy = table.Column<string>(maxLength: 255, nullable: true),
+                    CreatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {

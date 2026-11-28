@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -13,21 +13,18 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "PrimaryKeyField",
                 table: "SmartObjects",
-                type: "nvarchar(150)",
                 maxLength: 150,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "SourceConnectionId",
                 table: "SmartObjects",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "SourceEntityName",
                 table: "SmartObjects",
-                type: "nvarchar(255)",
                 maxLength: 255,
                 nullable: true);
         }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -15,17 +15,17 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "Connections",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    BaseUrl = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
-                    AuthType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false, defaultValue: "none"),
-                    SecretRef = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    AllowedHostsJson = table.Column<string>(type: "nvarchar(max)", nullable: false, defaultValue: "[]"),
-                    DefaultHeadersJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Version = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
-                    CreatedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    Name = table.Column<string>(maxLength: 150, nullable: false),
+                    BaseUrl = table.Column<string>(maxLength: 1000, nullable: false),
+                    AuthType = table.Column<string>(maxLength: 50, nullable: false, defaultValue: "none"),
+                    SecretRef = table.Column<string>(maxLength: 500, nullable: true),
+                    AllowedHostsJson = table.Column<string>(nullable: false, defaultValue: "[]"),
+                    DefaultHeadersJson = table.Column<string>(nullable: true),
+                    Version = table.Column<int>(nullable: false, defaultValue: 1),
+                    CreatedBy = table.Column<string>(maxLength: 255, nullable: false),
+                    CreatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    UpdatedAt = table.Column<DateTime>(nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
                 },
                 constraints: table =>
                 {

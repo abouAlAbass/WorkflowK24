@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -15,15 +16,16 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "WorkflowDefinitions",
                 columns: table => new
                 {
-                    DefinitionId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    WorkflowKey = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    Category = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, defaultValue: "General"),
-                    CreatedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    DefinitionId = table.Column<int>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    WorkflowKey = table.Column<string>(maxLength: 100, nullable: false),
+                    Name = table.Column<string>(maxLength: 255, nullable: false),
+                    Description = table.Column<string>(maxLength: 1000, nullable: true),
+                    Category = table.Column<string>(maxLength: 100, nullable: false, defaultValue: "General"),
+                    CreatedBy = table.Column<string>(maxLength: 255, nullable: false),
+                    CreatedAt = table.Column<DateTime>(nullable: false),
+                    UpdatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -34,15 +36,16 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "WorkflowVersions",
                 columns: table => new
                 {
-                    VersionId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    DefinitionId = table.Column<int>(type: "int", nullable: false),
-                    VersionNumber = table.Column<int>(type: "int", nullable: false),
-                    GraphJson = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Changelog = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    PublishedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    PublishedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    VersionId = table.Column<int>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    DefinitionId = table.Column<int>(nullable: false),
+                    VersionNumber = table.Column<int>(nullable: false),
+                    GraphJson = table.Column<string>(nullable: false),
+                    Changelog = table.Column<string>(maxLength: 1000, nullable: true),
+                    IsActive = table.Column<bool>(nullable: false, defaultValue: false),
+                    PublishedBy = table.Column<string>(maxLength: 255, nullable: false),
+                    PublishedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -59,17 +62,17 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "WorkflowInstances",
                 columns: table => new
                 {
-                    InstanceId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    VersionId = table.Column<int>(type: "int", nullable: false),
-                    WorkflowKey = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
-                    CurrentNodeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    CurrentNodeType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    InitiatorId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    ContextVariablesJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    StartedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CompletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    LastUpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    InstanceId = table.Column<string>(maxLength: 50, nullable: false),
+                    VersionId = table.Column<int>(nullable: false),
+                    WorkflowKey = table.Column<string>(maxLength: 100, nullable: false),
+                    Status = table.Column<string>(maxLength: 30, nullable: false),
+                    CurrentNodeId = table.Column<string>(maxLength: 100, nullable: true),
+                    CurrentNodeType = table.Column<string>(maxLength: 50, nullable: true),
+                    InitiatorId = table.Column<string>(maxLength: 255, nullable: false),
+                    ContextVariablesJson = table.Column<string>(nullable: true),
+                    StartedAt = table.Column<DateTime>(nullable: false),
+                    CompletedAt = table.Column<DateTime>(nullable: true),
+                    LastUpdatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -86,17 +89,18 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "WorkflowAuditLogs",
                 columns: table => new
                 {
-                    LogId = table.Column<long>(type: "bigint", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    InstanceId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    SequenceNumber = table.Column<int>(type: "int", nullable: false),
-                    NodeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    NodeType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
-                    EventType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    EventSummary = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
-                    OutcomeBranch = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    StateSnapshotJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LoggedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    LogId = table.Column<long>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    InstanceId = table.Column<string>(maxLength: 50, nullable: false),
+                    SequenceNumber = table.Column<int>(nullable: false),
+                    NodeId = table.Column<string>(maxLength: 100, nullable: true),
+                    NodeType = table.Column<string>(maxLength: 50, nullable: true),
+                    EventType = table.Column<string>(maxLength: 50, nullable: false),
+                    EventSummary = table.Column<string>(maxLength: 500, nullable: false),
+                    OutcomeBranch = table.Column<string>(maxLength: 100, nullable: true),
+                    StateSnapshotJson = table.Column<string>(nullable: true),
+                    LoggedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -113,19 +117,20 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "WorkflowInstanceErrors",
                 columns: table => new
                 {
-                    ErrorId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    InstanceId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    NodeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    NodeType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ErrorCode = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ErrorMessage = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    StackTrace = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    InputSnapshotJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    RetryCount = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
-                    IsResolved = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    OccurredAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ResolvedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    ErrorId = table.Column<int>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    InstanceId = table.Column<string>(maxLength: 50, nullable: false),
+                    NodeId = table.Column<string>(maxLength: 100, nullable: false),
+                    NodeType = table.Column<string>(maxLength: 50, nullable: false),
+                    ErrorCode = table.Column<string>(maxLength: 100, nullable: false),
+                    ErrorMessage = table.Column<string>(nullable: false),
+                    StackTrace = table.Column<string>(nullable: true),
+                    InputSnapshotJson = table.Column<string>(nullable: true),
+                    RetryCount = table.Column<int>(nullable: false, defaultValue: 0),
+                    IsResolved = table.Column<bool>(nullable: false, defaultValue: false),
+                    OccurredAt = table.Column<DateTime>(nullable: false),
+                    ResolvedAt = table.Column<DateTime>(nullable: true)
                 },
                 constraints: table =>
                 {
@@ -142,19 +147,19 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "WorkflowTasks",
                 columns: table => new
                 {
-                    TaskId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    InstanceId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    NodeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    TaskTitle = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    AssigneeType = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    AssigneeId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
-                    SelectedOutcome = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Comments = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DueDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    AssignedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CompletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CompletedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true)
+                    TaskId = table.Column<string>(maxLength: 50, nullable: false),
+                    InstanceId = table.Column<string>(maxLength: 50, nullable: false),
+                    NodeId = table.Column<string>(maxLength: 100, nullable: false),
+                    TaskTitle = table.Column<string>(maxLength: 255, nullable: false),
+                    AssigneeType = table.Column<string>(maxLength: 20, nullable: false),
+                    AssigneeId = table.Column<string>(maxLength: 255, nullable: false),
+                    Status = table.Column<string>(maxLength: 30, nullable: false),
+                    SelectedOutcome = table.Column<string>(maxLength: 100, nullable: true),
+                    Comments = table.Column<string>(nullable: true),
+                    DueDate = table.Column<DateTime>(nullable: true),
+                    AssignedAt = table.Column<DateTime>(nullable: false),
+                    CompletedAt = table.Column<DateTime>(nullable: true),
+                    CompletedBy = table.Column<string>(maxLength: 255, nullable: true)
                 },
                 constraints: table =>
                 {

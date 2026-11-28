@@ -18,27 +18,23 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "MethodsJson",
                 table: "SmartObjects",
-                type: "nvarchar(max)",
                 nullable: false,
                 defaultValue: "[]");
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "PublishedAt",
                 table: "SmartObjects",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "PublishedBy",
                 table: "SmartObjects",
-                type: "nvarchar(255)",
                 maxLength: 255,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "Status",
                 table: "SmartObjects",
-                type: "nvarchar(32)",
                 maxLength: 32,
                 nullable: false,
                 defaultValue: "Draft");
@@ -46,14 +42,12 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<int>(
                 name: "Version",
                 table: "SmartObjects",
-                type: "int",
                 nullable: false,
                 defaultValue: 1);
 
             migrationBuilder.AddColumn<long>(
                 name: "SmartObjectRecordId",
                 table: "SmartFormSubmissions",
-                type: "bigint",
                 nullable: true);
 
             migrationBuilder.CreateIndex(
@@ -83,9 +77,14 @@ namespace WorkflowEngine.Infrastructure.Migrations
             if (ActiveProvider == "Npgsql.EntityFrameworkCore.PostgreSQL")
             {
                 migrationBuilder.Sql("""
+                    ALTER TABLE "SmartObjects" ALTER COLUMN "FieldsJson" DROP DEFAULT;
                     ALTER TABLE "SmartObjects" ALTER COLUMN "FieldsJson" TYPE jsonb USING "FieldsJson"::jsonb;
+                    ALTER TABLE "SmartObjects" ALTER COLUMN "MethodsJson" DROP DEFAULT;
                     ALTER TABLE "SmartObjects" ALTER COLUMN "MethodsJson" TYPE jsonb USING "MethodsJson"::jsonb;
+                    ALTER TABLE "SmartObjects" ALTER COLUMN "MethodsJson" SET DEFAULT '[]'::jsonb;
+                    ALTER TABLE "SmartObjectRecords" ALTER COLUMN "DataJson" DROP DEFAULT;
                     ALTER TABLE "SmartObjectRecords" ALTER COLUMN "DataJson" TYPE jsonb USING "DataJson"::jsonb;
+                    ALTER TABLE "SmartFormSubmissions" ALTER COLUMN "DataJson" DROP DEFAULT;
                     ALTER TABLE "SmartFormSubmissions" ALTER COLUMN "DataJson" TYPE jsonb USING "DataJson"::jsonb;
                     CREATE INDEX IF NOT EXISTS "IX_SmartObjectRecords_DataJson_Gin" ON "SmartObjectRecords" USING gin ("DataJson");
                     CREATE INDEX IF NOT EXISTS "IX_SmartFormSubmissions_DataJson_Gin" ON "SmartFormSubmissions" USING gin ("DataJson");

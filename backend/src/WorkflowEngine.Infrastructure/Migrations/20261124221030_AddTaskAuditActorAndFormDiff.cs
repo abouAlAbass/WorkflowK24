@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -13,20 +13,17 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "ActorUserId",
                 table: "WorkflowAuditLogs",
-                type: "nvarchar(255)",
                 maxLength: 255,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "AfterJson",
                 table: "WorkflowAuditLogs",
-                type: "nvarchar(max)",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "BeforeJson",
                 table: "WorkflowAuditLogs",
-                type: "nvarchar(max)",
                 nullable: true);
         }
 

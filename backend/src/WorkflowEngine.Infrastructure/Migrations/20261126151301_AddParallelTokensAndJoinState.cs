@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -14,14 +14,12 @@ namespace WorkflowEngine.Infrastructure.Migrations
             migrationBuilder.AddColumn<string>(
                 name: "BranchId",
                 table: "WorkflowTasks",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "TokenId",
                 table: "WorkflowTasks",
-                type: "nvarchar(64)",
                 maxLength: 64,
                 nullable: true);
 
@@ -29,16 +27,16 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "JoinStates",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
-                    InstanceId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    SplitNodeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    JoinNodeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ExpectedCount = table.Column<int>(type: "int", nullable: false),
-                    ArrivedCount = table.Column<int>(type: "int", nullable: false),
-                    JoinFired = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
-                    Version = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    Id = table.Column<string>(maxLength: 128, nullable: false),
+                    InstanceId = table.Column<string>(maxLength: 50, nullable: false),
+                    SplitNodeId = table.Column<string>(maxLength: 100, nullable: false),
+                    JoinNodeId = table.Column<string>(maxLength: 100, nullable: false),
+                    ExpectedCount = table.Column<int>(nullable: false),
+                    ArrivedCount = table.Column<int>(nullable: false),
+                    JoinFired = table.Column<bool>(nullable: false, defaultValue: false),
+                    Version = table.Column<int>(nullable: false, defaultValue: 1),
+                    CreatedAt = table.Column<DateTime>(nullable: false),
+                    UpdatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -55,18 +53,18 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "WorkflowTokens",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                    InstanceId = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ParentTokenId = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
-                    NodeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
-                    BranchId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    SplitNodeId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    BranchVariablesJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Version = table.Column<int>(type: "int", nullable: false, defaultValue: 1),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CompletedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    Id = table.Column<string>(maxLength: 64, nullable: false),
+                    InstanceId = table.Column<string>(maxLength: 50, nullable: false),
+                    ParentTokenId = table.Column<string>(maxLength: 64, nullable: true),
+                    NodeId = table.Column<string>(maxLength: 100, nullable: false),
+                    Status = table.Column<string>(maxLength: 30, nullable: false),
+                    BranchId = table.Column<string>(maxLength: 100, nullable: true),
+                    SplitNodeId = table.Column<string>(maxLength: 100, nullable: true),
+                    BranchVariablesJson = table.Column<string>(nullable: true),
+                    Version = table.Column<int>(nullable: false, defaultValue: 1),
+                    CreatedAt = table.Column<DateTime>(nullable: false),
+                    UpdatedAt = table.Column<DateTime>(nullable: false),
+                    CompletedAt = table.Column<DateTime>(nullable: true)
                 },
                 constraints: table =>
                 {

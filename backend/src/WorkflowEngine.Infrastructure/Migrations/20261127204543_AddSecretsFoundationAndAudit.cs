@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -15,10 +16,11 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "DataProtectionKeys",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    FriendlyName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Xml = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Id = table.Column<int>(nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1")
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    FriendlyName = table.Column<string>(nullable: true),
+                    Xml = table.Column<string>(nullable: true)
                 },
                 constraints: table =>
                 {
@@ -29,13 +31,13 @@ namespace WorkflowEngine.Infrastructure.Migrations
                 name: "SecurityAuditEvents",
                 columns: table => new
                 {
-                    Id = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    EventType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    ActorId = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    TargetType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    TargetId = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    MetadataJson = table.Column<string>(type: "nvarchar(4000)", maxLength: 4000, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
+                    Id = table.Column<string>(maxLength: 100, nullable: false),
+                    EventType = table.Column<string>(maxLength: 100, nullable: false),
+                    ActorId = table.Column<string>(maxLength: 150, nullable: false),
+                    TargetType = table.Column<string>(maxLength: 100, nullable: false),
+                    TargetId = table.Column<string>(maxLength: 200, nullable: false),
+                    MetadataJson = table.Column<string>(maxLength: 4000, nullable: true),
+                    CreatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
