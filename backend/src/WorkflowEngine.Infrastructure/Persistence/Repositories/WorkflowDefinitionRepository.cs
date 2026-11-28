@@ -48,6 +48,14 @@ public class WorkflowDefinitionRepository : IWorkflowDefinitionRepository
             .ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<WorkflowDefinition>> GetScheduledDefinitionsAsync(CancellationToken ct = default)
+    {
+        return await _dbContext.WorkflowDefinitions
+            .Include(d => d.Versions)
+            .Where(d => d.CronExpression != null && d.CronExpression != "" && d.Versions.Any(v => v.IsActive))
+            .ToListAsync(ct);
+    }
+
     public void Add(WorkflowDefinition definition)
     {
         _dbContext.WorkflowDefinitions.Add(definition);

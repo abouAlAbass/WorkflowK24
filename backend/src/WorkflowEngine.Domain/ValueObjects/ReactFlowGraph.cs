@@ -38,8 +38,25 @@ public record ReactFlowNodeData(
     [property: JsonPropertyName("smartObjectData")] SmartObjectNodeDataPayload? SmartObjectData = null,
     [property: JsonPropertyName("splitData")] ParallelSplitDataPayload? SplitData = null,
     [property: JsonPropertyName("joinData")] ParallelJoinDataPayload? JoinData = null,
+    [property: JsonPropertyName("setVariableData")] SetVariableNodeDataPayload? SetVariableData = null,
+    [property: JsonPropertyName("timerData")] TimerNodeDataPayload? TimerData = null,
     [property: JsonPropertyName("setVariables")] Dictionary<string, System.Text.Json.JsonElement>? SetVariables = null,
     [property: JsonPropertyName("outputVariables")] List<string>? OutputVariables = null
+);
+
+public record SetVariableNodeDataPayload(
+    [property: JsonPropertyName("assignments")] List<VariableAssignmentDto>? Assignments = null
+);
+
+public record VariableAssignmentDto(
+    [property: JsonPropertyName("targetVar")] string TargetVar,
+    [property: JsonPropertyName("expression")] string Expression
+);
+
+public record TimerNodeDataPayload(
+    [property: JsonPropertyName("mode")] string? Mode = null,
+    [property: JsonPropertyName("delaySeconds")] int? DelaySeconds = null,
+    [property: JsonPropertyName("untilIso")] string? UntilIso = null
 );
 
 public record ParallelSplitDataPayload(
@@ -115,7 +132,9 @@ public record TriggerDataPayload(
     [property: JsonPropertyName("triggerType")] string TriggerType,
     [property: JsonPropertyName("eventName")] string EventName,
     [property: JsonPropertyName("variables")] List<WorkflowVariableDto>? Variables = null,
-    [property: JsonPropertyName("formId")] string? FormId = null
+    [property: JsonPropertyName("formId")] string? FormId = null,
+    [property: JsonPropertyName("cronExpression")] string? CronExpression = null,
+    [property: JsonPropertyName("webhookEnabled")] bool? WebhookEnabled = null
 );
 
 public record WorkflowVariableDto(

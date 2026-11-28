@@ -1,3 +1,7 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using WorkflowEngine.Application.Common.Exceptions;
+using WorkflowEngine.Application.Common.Interfaces;
 using WorkflowEngine.Application.Features.Definitions.Commands;
 using WorkflowEngine.Application.Features.Definitions.DTOs;
 using WorkflowEngine.Application.Features.Definitions.Queries;
@@ -5,6 +9,7 @@ using WorkflowEngine.Application.Services;
 using WorkflowEngine.Application.Services.SmartObjects;
 using WorkflowEngine.Domain.Entities;
 using WorkflowEngine.Domain.Repositories;
+using WorkflowEngine.Domain.ValueObjects;
 
 namespace WorkflowEngine.Application.Features.Definitions.Handlers;
 
@@ -17,17 +22,20 @@ public class WorkflowDefinitionHandlers
     private readonly IUnitOfWork _unitOfWork;
     private readonly ISmartObjectContractValidator? _smartObjectContractValidator;
     private readonly IParallelGraphValidator? _parallelGraphValidator;
+    private readonly ISecretProtector? _secretProtector;
 
     public WorkflowDefinitionHandlers(
         IWorkflowDefinitionRepository definitionRepository,
         IUnitOfWork unitOfWork,
         ISmartObjectContractValidator? smartObjectContractValidator = null,
-        IParallelGraphValidator? parallelGraphValidator = null)
+        IParallelGraphValidator? parallelGraphValidator = null,
+        ISecretProtector? secretProtector = null)
     {
         _definitionRepository = definitionRepository ?? throw new ArgumentNullException(nameof(definitionRepository));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _smartObjectContractValidator = smartObjectContractValidator;
         _parallelGraphValidator = parallelGraphValidator;
+        _secretProtector = secretProtector;
     }
 
     public async Task<WorkflowDefinitionCreatedResult> Handle(CreateWorkflowDefinitionCommand command, CancellationToken ct)
@@ -37,6 +45,16 @@ public class WorkflowDefinitionHandlers
         if (_smartObjectContractValidator != null)
         {
             await _smartObjectContractValidator.ValidateGraphAsync(command.GraphJson, ct);
+        }
+
+        // Extract trigger configuration (CRON / Webhook) from graph start/trigger node or command overrides
+        var (resolvedCron, webhookEnabled, resolvedTriggerConfigJson) = ExtractTriggerMetadata(command);
+        if (!string.IsNullOrWhiteSpace(resolvedCron) && !CronTriggerService.TryParseCron(resolvedCron, out _, out string? cronError))
+        {
+            throw new WorkflowContractValidationException(
+                $"Invalid CRON expression '{resolvedCron}': {cronError}",
+                new[] { $"CRON expression '{resolvedCron}' is invalid: {cronError}" },
+                "INVALID_CRON_EXPRESSION");
         }
 
         var definition = await _definitionRepository.GetByKeyWithVersionsAsync(command.WorkflowKey, ct);
@@ -53,6 +71,14 @@ public class WorkflowDefinitionHandlers
             _definitionRepository.Add(definition);
         }
 
+        definition.UpdateTriggerConfig(resolvedTriggerConfigJson, resolvedCron);
+
+        if (webhookEnabled && string.IsNullOrWhiteSpace(definition.WebhookSecretEncrypted) && _secretProtector != null)
+        {
+            string generatedSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+            definition.SetWebhookSecretEncrypted(_secretProtector.Protect(generatedSecret, SecretPurposes.Webhooks));
+        }
+
         var version = definition.AddVersion(
             command.GraphJson,
             command.CreatedBy,
@@ -66,6 +92,32 @@ public class WorkflowDefinitionHandlers
             version.VersionId,
             definition.WorkflowKey,
             version.VersionNumber);
+    }
+
+    public async Task<WebhookSecretRotatedResult?> Handle(RotateWebhookSecretCommand command, CancellationToken ct)
+    {
+        if (_secretProtector == null)
+        {
+            throw new InvalidOperationException("ISecretProtector is required to rotate webhook secrets.");
+        }
+
+        var definition = await _definitionRepository.GetByKeyWithVersionsAsync(command.WorkflowKey, ct);
+        if (definition == null)
+        {
+            return null;
+        }
+
+        string plainSecret = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+        string protectedSecret = _secretProtector.Protect(plainSecret, SecretPurposes.Webhooks);
+        definition.SetWebhookSecretEncrypted(protectedSecret);
+
+        await _unitOfWork.SaveChangesAsync(ct);
+
+        return new WebhookSecretRotatedResult(
+            definition.WorkflowKey,
+            $"/api/webhooks/{definition.WorkflowKey}",
+            plainSecret,
+            DateTime.UtcNow);
     }
 
     public async Task<IReadOnlyList<WorkflowDefinitionSummaryDto>> Handle(GetWorkflowDefinitionsQuery query, CancellationToken ct)
@@ -85,7 +137,10 @@ public class WorkflowDefinitionHandlers
                 d.CreatedAt,
                 d.UpdatedAt,
                 activeVersion?.VersionNumber ?? 0,
-                activeVersion?.GraphJson);
+                activeVersion?.GraphJson,
+                !string.IsNullOrWhiteSpace(d.WebhookSecretEncrypted),
+                d.CronExpression,
+                d.LastCronTriggeredAt);
         }).ToList();
     }
 
@@ -105,7 +160,10 @@ public class WorkflowDefinitionHandlers
             definition.CreatedAt,
             definition.UpdatedAt,
             activeVersion?.VersionNumber ?? 0,
-            activeVersion?.GraphJson);
+            activeVersion?.GraphJson,
+            !string.IsNullOrWhiteSpace(definition.WebhookSecretEncrypted),
+            definition.CronExpression,
+            definition.LastCronTriggeredAt);
     }
 
     public async Task<bool> Handle(DeleteWorkflowDefinitionCommand command, CancellationToken ct)
@@ -117,5 +175,58 @@ public class WorkflowDefinitionHandlers
         }
 
         return deleted;
+    }
+
+    private static (string? CronExpression, bool WebhookEnabled, string? TriggerConfigJson) ExtractTriggerMetadata(
+        CreateWorkflowDefinitionCommand command)
+    {
+        string? cronExpression = string.IsNullOrWhiteSpace(command.CronExpression) ? null : command.CronExpression.Trim();
+        bool webhookEnabled = false;
+        string? triggerConfigJson = command.TriggerConfigJson;
+
+        if (!string.IsNullOrWhiteSpace(command.GraphJson))
+        {
+            try
+            {
+                var graph = JsonSerializer.Deserialize<ReactFlowGraph>(command.GraphJson);
+                var triggerNode = graph?.Nodes.FirstOrDefault(n =>
+                    n.Data.NodeType.Equals("trigger", StringComparison.OrdinalIgnoreCase) ||
+                    n.Data.NodeType.Equals("start", StringComparison.OrdinalIgnoreCase));
+
+                var triggerData = triggerNode?.Data.TriggerData;
+                if (triggerData != null)
+                {
+                    if (string.Equals(triggerData.TriggerType, "webhook", StringComparison.OrdinalIgnoreCase) ||
+                        triggerData.WebhookEnabled == true)
+                    {
+                        webhookEnabled = true;
+                    }
+
+                    if (string.IsNullOrWhiteSpace(cronExpression) &&
+                        !string.IsNullOrWhiteSpace(triggerData.CronExpression) &&
+                        (string.Equals(triggerData.TriggerType, "cron", StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(triggerData.TriggerType, "scheduled", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        cronExpression = triggerData.CronExpression.Trim();
+                    }
+
+                    if (string.IsNullOrWhiteSpace(triggerConfigJson))
+                    {
+                        triggerConfigJson = JsonSerializer.Serialize(new
+                        {
+                            triggerType = triggerData.TriggerType,
+                            webhookEnabled,
+                            cronExpression
+                        });
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore malformed graph metadata here; other validators handle structural errors
+            }
+        }
+
+        return (cronExpression, webhookEnabled, triggerConfigJson);
     }
 }

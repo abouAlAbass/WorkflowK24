@@ -12,7 +12,9 @@ import {
   Globe,
   Database,
   GitFork,
-  GitMerge
+  GitMerge,
+  Timer,
+  Variable
 } from 'lucide-react';
 import type { NodeType } from '../../types/workflow';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
@@ -109,6 +111,24 @@ const PALETTE_ITEMS: NodePaletteItem[] = [
     icon: <GitMerge className="w-3.5 h-3.5 text-[#0F766E]" />,
     colorClass: 'border-teal-200 dark:border-teal-800/80 hover:border-teal-400 bg-white dark:bg-slate-800',
     badgeBg: 'bg-teal-50 dark:bg-teal-950/60 text-[#0F766E] dark:text-teal-400 border border-teal-200 dark:border-teal-800'
+  },
+  {
+    type: 'setVariable',
+    label: 'Set Variable',
+    category: 'Logic',
+    description: 'Deterministic variable calculations, string concat & date helpers',
+    icon: <Variable className="w-3.5 h-3.5 text-[#9333EA]" />,
+    colorClass: 'border-purple-200 dark:border-purple-800/80 hover:border-purple-400 bg-white dark:bg-slate-800',
+    badgeBg: 'bg-purple-50 dark:bg-purple-950/60 text-[#9333EA] dark:text-purple-400 border border-purple-200 dark:border-purple-800'
+  },
+  {
+    type: 'timer',
+    label: 'Timer / Delay',
+    category: 'Logic',
+    description: 'Pause execution until a relative delay or target UTC timestamp',
+    icon: <Timer className="w-3.5 h-3.5 text-[#EA580C]" />,
+    colorClass: 'border-orange-200 dark:border-orange-800/80 hover:border-orange-400 bg-white dark:bg-slate-800',
+    badgeBg: 'bg-orange-50 dark:bg-orange-950/60 text-[#EA580C] dark:text-orange-400 border border-orange-200 dark:border-orange-800'
   },
   {
     type: 'end',

@@ -13,7 +13,11 @@ public enum SecurityAuditEventType
     UserCredentialRevoked,
     AuthProviderChanged,
     SmartObjectGenerated,
-    SmartObjectSchemaSynced
+    SmartObjectSchemaSynced,
+    PackageExported,
+    PackageImported,
+    MfaEnabled,
+    MfaVerified
 }
 
 /// <summary>

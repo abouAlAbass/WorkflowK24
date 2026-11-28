@@ -80,6 +80,17 @@ public static class DefinitionEndpoints
         .WithName("DeleteWorkflowDefinition")
         .WithSummary("Deletes a workflow definition, its versions, and associated instances.");
 
+        group.MapPost("/{key}/webhook-secret/rotate", async (string key, IMessageBus bus, CancellationToken ct) =>
+        {
+            var rotated = await bus.InvokeAsync<WebhookSecretRotatedResult?>(
+                new RotateWebhookSecretCommand(key), ct);
+
+            return rotated != null ? Results.Ok(rotated) : Results.NotFound();
+        })
+        .RequireAuthorization("workflows.write")
+        .WithName("RotateWorkflowWebhookSecret")
+        .WithSummary("Generates or rotates the HMAC-SHA256 webhook secret for a workflow definition and returns it once.");
+
         return app;
     }
 }

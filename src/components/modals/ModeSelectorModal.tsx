@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Play, Server, Lock, CheckCircle2, AlertCircle, Sparkles, LogIn, ShieldCheck } from 'lucide-react';
 import { repositoryManager } from '../../services/repositoryManager';
 import type { AppMode } from '../../services/workflowRepository';
-import type { PublicAuthProvider } from '../../types/workflow';
+import type { MfaSetupResponse, PublicAuthProvider } from '../../types/workflow';
 import { useWorkflowStore } from '../../store/useWorkflowStore';
 
 interface ModeSelectorModalProps {
@@ -22,6 +22,10 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [ssoProviders, setSsoProviders] = useState<PublicAuthProvider[]>([]);
+  const [mfaChallengeToken, setMfaChallengeToken] = useState<string | null>(null);
+  const [mfaSetupRequired, setMfaSetupRequired] = useState(false);
+  const [mfaSetupData, setMfaSetupData] = useState<MfaSetupResponse | null>(null);
+  const [totpCode, setTotpCode] = useState('');
 
   const syncData = useWorkflowStore((state) => state.syncDataFromRepository);
 
@@ -57,9 +61,38 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
 
     try {
       if (selectedMode === 'connected') {
-        const repo = repositoryManager.getRepository();
-        await repo.login(email, password);
-        repositoryManager.setMode('connected');
+        const httpRepo = repositoryManager.getHttpRepository();
+        if (mfaChallengeToken) {
+          if (!/^\d{6}$/.test(totpCode.trim())) {
+            setErrorMessage('Veuillez saisir un code TOTP valide à 6 chiffres.');
+            setIsLoading(false);
+            return;
+          }
+          await httpRepo.verifyMfa(mfaChallengeToken, totpCode.trim());
+          repositoryManager.setMode('connected');
+          setMfaChallengeToken(null);
+          setMfaSetupRequired(false);
+          setMfaSetupData(null);
+          setTotpCode('');
+        } else {
+          const result = await httpRepo.login(email, password);
+          if (result.requiresMfa && result.mfaChallengeToken) {
+            setMfaChallengeToken(result.mfaChallengeToken);
+            setMfaSetupRequired(Boolean(result.mfaSetupRequired));
+            setTotpCode('');
+            if (result.mfaSetupRequired) {
+              try {
+                const setup = await httpRepo.setupMfa(result.mfaChallengeToken);
+                setMfaSetupData(setup);
+              } catch {
+                // User can retry setup button
+              }
+            }
+            setIsLoading(false);
+            return;
+          }
+          repositoryManager.setMode('connected');
+        }
       } else {
         repositoryManager.setMode('demo');
       }
@@ -243,28 +276,87 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
               </div>
 
               <div className="space-y-2">
-                <div>
-                  <label htmlFor="local-login-email" className="text-[11px] text-slate-400 block mb-1">Email</label>
-                  <input
-                    id="local-login-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500"
-                    placeholder="user@corp.internal"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="local-login-password" className="text-[11px] text-slate-400 block mb-1">Password</label>
-                  <input
-                    id="local-login-password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500"
-                    placeholder="••••••••"
-                  />
-                </div>
+                {mfaChallengeToken ? (
+                  <div className="space-y-3 p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/40">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-indigo-200 flex items-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-indigo-400" />
+                        Vérification MFA (TOTP RFC 6238)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMfaChallengeToken(null);
+                          setMfaSetupData(null);
+                          setMfaSetupRequired(false);
+                          setTotpCode('');
+                          setErrorMessage(null);
+                        }}
+                        className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
+                      >
+                        Retour
+                      </button>
+                    </div>
+
+                    {mfaSetupRequired && mfaSetupData && (
+                      <div className="p-2.5 rounded-lg bg-slate-900/90 border border-slate-700 space-y-1.5 text-[11px]">
+                        <p className="text-amber-300 font-semibold">
+                          MFA obligatoire : ajoutez cette clé dans votre application Authenticator puis saisissez le code à 6 chiffres.
+                        </p>
+                        <div>
+                          <span className="text-slate-400">Secret Base32 : </span>
+                          <code className="font-mono text-emerald-300 select-all">{mfaSetupData.secret}</code>
+                        </div>
+                        <div className="truncate">
+                          <span className="text-slate-400">URI : </span>
+                          <code className="font-mono text-indigo-300 select-all">{mfaSetupData.otpAuthUri}</code>
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label htmlFor="mfa-totp-code" className="text-[11px] text-slate-300 block mb-1">
+                        Code à 6 chiffres (Authenticator)
+                      </label>
+                      <input
+                        id="mfa-totp-code"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        value={totpCode}
+                        onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        placeholder="123456"
+                        className="w-full px-3 py-2 bg-slate-900 border border-indigo-500/50 rounded-lg text-sm font-mono tracking-[0.35em] text-center text-white focus:outline-none focus:border-indigo-400"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <label htmlFor="local-login-email" className="text-[11px] text-slate-400 block mb-1">Email</label>
+                      <input
+                        id="local-login-email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500"
+                        placeholder="user@corp.internal"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="local-login-password" className="text-[11px] text-slate-400 block mb-1">Password</label>
+                      <input
+                        id="local-login-password"
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500"
+                        placeholder="••••••••"
+                      />
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -291,7 +383,9 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
             ) : (
               <CheckCircle2 className="w-4 h-4" />
             )}
-            {selectedMode === 'connected' ? 'Connect & Enter' : 'Start Demo Session'}
+            {selectedMode === 'connected'
+              ? (mfaChallengeToken ? 'Vérifier MFA & Entrer' : 'Connect & Enter')
+              : 'Start Demo Session'}
           </button>
         </div>
 

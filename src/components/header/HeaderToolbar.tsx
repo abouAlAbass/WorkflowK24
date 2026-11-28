@@ -14,7 +14,8 @@ import {
   FileCheck,
   MoreHorizontal,
   CheckCircle2,
-  Clock
+  Clock,
+  Package
 } from 'lucide-react';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
 import { useTheme } from '../../hooks/useTheme';
@@ -22,11 +23,13 @@ import { useTheme } from '../../hooks/useTheme';
 interface HeaderToolbarProps {
   onOpenJsonModal: (initialTab?: 'export' | 'import' | 'database') => void;
   onOpenValidationModal: () => void;
+  onOpenPackageModal?: () => void;
 }
 
 export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({ 
   onOpenJsonModal, 
-  onOpenValidationModal 
+  onOpenValidationModal,
+  onOpenPackageModal
 }) => {
   const { 
     workflowName, 
@@ -308,6 +311,26 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
                   </span>
                 </div>
               </button>
+
+              {onOpenPackageModal && (
+                <button
+                  role="menuitem"
+                  onClick={() => {
+                    setIsOverflowOpen(false);
+                    onOpenPackageModal();
+                  }}
+                  className="w-full text-start px-3 py-2 text-xs font-semibold rounded-xl flex items-center gap-2.5 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition-colors focus:outline-none focus:bg-indigo-50 dark:focus:bg-indigo-950/50 cursor-pointer"
+                  title="Exporter ou importer un package d'environnement (.tamam.json)"
+                >
+                  <Package className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                  <div className="flex-1">
+                    <span>Package (.tamam.json)</span>
+                    <span className="text-[10px] text-[#475569] dark:text-slate-400 block font-normal">
+                      Promotion Dev → Test → Prod
+                    </span>
+                  </div>
+                </button>
+              )}
 
               <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
 

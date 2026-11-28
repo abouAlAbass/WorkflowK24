@@ -15,12 +15,15 @@ import { WorkflowCanvas } from './components/canvas/WorkflowCanvas';
 import { ConfigDrawer } from './components/sidebar/ConfigDrawer';
 import { SimulatorPanel } from './components/modals/SimulatorPanel';
 import { JsonSchemaModal } from './components/modals/JsonSchemaModal';
+import { PackageTransferModal } from './components/modals/PackageTransferModal';
 import { ValidationModal } from './components/modals/ValidationModal';
 import { ModeSelectorModal } from './components/modals/ModeSelectorModal';
 import { LoginCallbackHandler } from './components/auth/LoginCallbackHandler';
 import { useWorkflowStore } from './hooks/useWorkflowStore';
 import { useSmartFormStore } from './store/useSmartFormStore';
 import { useUrlRouter } from './hooks/useUrlRouter';
+import { getWorkflowRepository, repositoryManager } from './services/repositoryManager';
+import { canAccessRoute } from './types/roles';
 
 export function App() {
   const [isLoginCallback, setIsLoginCallback] = useState(
@@ -29,6 +32,7 @@ export function App() {
   useUrlRouter();
   const [isJsonModalOpen, setIsJsonModalOpen] = useState(false);
   const [jsonModalTab, setJsonModalTab] = useState<'export' | 'import' | 'database'>('export');
+  const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
   const [isValidationModalOpen, setIsValidationModalOpen] = useState(false);
   
   const currentTab = useWorkflowStore((state) => state.currentTab);
@@ -59,9 +63,27 @@ export function App() {
   };
 
   const renderCurrentView = () => {
+    const repo = getWorkflowRepository();
+    const authSession = repo.getAuthSession();
+    const isConnected = repositoryManager.getMode() === 'connected' && authSession !== null;
+    if (isConnected && !canAccessRoute(authSession.user.role, currentTab)) {
+      return (
+        <div className="flex-1 flex items-center justify-center p-8" role="alert">
+          <div className="max-w-md w-full rounded-2xl border border-rose-200 dark:border-rose-900 bg-white dark:bg-[#111827] p-6 text-center shadow-sm space-y-2">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              Access Restricted (403)
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Your role ({authSession.user.role}) does not have permission to access system administration routes.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
     switch (currentTab) {
       case 'dashboard':
-        return <HomeDashboard />;
+        return <HomeDashboard onOpenPackageModal={() => setIsPackageModalOpen(true)} />;
 
       case 'portal':
         return <ServicePortalView />;
@@ -72,6 +94,7 @@ export function App() {
             <HeaderToolbar
               onOpenJsonModal={handleOpenJsonModal}
               onOpenValidationModal={() => setIsValidationModalOpen(true)}
+              onOpenPackageModal={() => setIsPackageModalOpen(true)}
             />
             <div className="flex-1 flex overflow-hidden relative">
               <NodePalette />
@@ -117,6 +140,11 @@ export function App() {
         isOpen={isJsonModalOpen}
         initialTab={jsonModalTab}
         onClose={() => setIsJsonModalOpen(false)}
+      />
+
+      <PackageTransferModal
+        isOpen={isPackageModalOpen}
+        onClose={() => setIsPackageModalOpen(false)}
       />
 
       <ValidationModal

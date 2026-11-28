@@ -15,7 +15,8 @@ import type {
   ViewFlowNodeExecution,
   TaskAssignmentRecord,
   DelegationRuleRecord,
-  CreateDelegationRulePayload
+  CreateDelegationRulePayload,
+  WebhookSecretRotatedResponse
 } from '../types/workflow';
 import type { UserDirectoryItem, SmartObjectLookupPage } from '../types/smartform';
 import type {
@@ -297,6 +298,18 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
     const current = await this.getDefinitions();
     const updated = current.filter(w => w.id !== id);
     localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(updated));
+  }
+
+  async rotateWebhookSecret(workflowKey: string): Promise<WebhookSecretRotatedResponse> {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    const secret = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return {
+      workflowKey,
+      webhookUrl: `/api/webhooks/${workflowKey}`,
+      secret,
+      rotatedAt: new Date().toISOString()
+    };
   }
 
   async getInstances(): Promise<WorkflowInstance[]> {
@@ -1350,6 +1363,142 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
 
   async deleteAuthProvider(id: string): Promise<void> {
     this.authProviders = this.authProviders.filter(p => p.id !== id);
+  }
+
+  private demoMfaEnabled = false;
+
+  async getCurrentUserProfile(): Promise<import('../types/workflow').CurrentUserProfile | null> {
+    const user = this.authSession?.user || this.users[0];
+    if (!user) return null;
+    return {
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      group: user.group,
+      status: user.status,
+      avatarUrl: user.avatarUrl,
+      isMfaEnabled: this.demoMfaEnabled
+    };
+  }
+
+  async setupMfa(_mfaChallengeToken?: string): Promise<import('../types/workflow').MfaSetupResponse> {
+    const email = this.authSession?.user?.email || 'demo@tamam.local';
+    const secret = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+    return {
+      secret,
+      otpAuthUri: `otpauth://totp/Tamam:${encodeURIComponent(email)}?secret=${secret}&issuer=Tamam&algorithm=SHA1&digits=6&period=30`,
+      issuer: 'Tamam',
+      accountEmail: email
+    };
+  }
+
+  async confirmMfa(code: string): Promise<{ mfaEnabled: boolean; message: string }> {
+    if (!/^\d{6}$/.test(code.trim())) {
+      throw new Error('Invalid 6-digit TOTP code.');
+    }
+    this.demoMfaEnabled = true;
+    return { mfaEnabled: true, message: 'MFA TOTP enabled (Demo mode).' };
+  }
+
+  async verifyMfa(_mfaChallengeToken: string, code: string): Promise<AuthSession> {
+    if (!/^\d{6}$/.test(code.trim())) {
+      throw new Error('Invalid 6-digit TOTP code.');
+    }
+    return this.login(this.authSession?.user?.email || 'adel.sebti@corp.internal');
+  }
+
+  async exportPackage(workflowKey: string): Promise<import('../types/workflow').EnvironmentPackageManifest> {
+    const defs = await this.getDefinitions();
+    const wf = defs.find(d => d.id === workflowKey) || defs[0];
+    if (!wf) {
+      throw new Error(`Workflow '${workflowKey}' not found.`);
+    }
+    const payload: import('../types/workflow').PackageManifestPayload = {
+      schemaVersion: '1.0',
+      exportedAtUtc: new Date().toISOString(),
+      exportedBy: this.authSession?.user?.email || 'demo@tamam.local',
+      workflow: {
+        workflowKey: wf.id,
+        name: wf.name,
+        description: wf.schema.description || '',
+        category: 'General',
+        versionNumber: 1,
+        graphJson: JSON.stringify(wf.schema),
+        changelog: 'Demo export',
+        triggerConfigJson: null,
+        cronExpression: null
+      },
+      forms: [],
+      smartObjects: this.smartObjects.slice(0, 1).map(s => ({
+        id: s.id,
+        name: s.name,
+        version: s.version ?? 1,
+        displayName: s.displayName,
+        description: s.description,
+        category: s.category,
+        fieldsJson: JSON.stringify(s.fields),
+        methodsJson: JSON.stringify(s.methods ?? []),
+        sourceConnectionId: s.sourceConnectionId ?? null,
+        sourceEntityName: s.sourceEntityName ?? null,
+        primaryKeyField: s.primaryKeyField ?? null
+      })),
+      connections: this.connections.map(c => ({
+        id: c.id,
+        name: c.name,
+        serviceType: c.serviceType || 'rest',
+        authMode: c.authMode || 'static'
+      }))
+    };
+    return { sha256: 'demo-sha256-signature', payload };
+  }
+
+  async importPackage(
+    manifest: import('../types/workflow').EnvironmentPackageManifest,
+    dryRun: boolean
+  ): Promise<import('../types/workflow').PackageImportReport> {
+    const wf = manifest.payload.workflow;
+    const defs = await this.getDefinitions();
+    const exists = defs.some(d => d.id === wf.workflowKey);
+    const missingConnections = (manifest.payload.connections || []).filter(
+      c => !this.connections.some(existing => existing.id === c.id || existing.name === c.name)
+    );
+    if (!dryRun) {
+      for (const mc of missingConnections) {
+        await this.createConnection({
+          id: mc.id,
+          name: mc.name,
+          baseUrl: mc.serviceType === 'rest' ? 'https://placeholder.invalid' : '',
+          authType: 'none',
+          allowedHosts: [],
+          serviceType: (mc.serviceType as any) || 'rest',
+          authMode: (mc.authMode as any) || 'static'
+        });
+      }
+      if (!exists) {
+        const parsedSchema = JSON.parse(wf.graphJson);
+        await this.saveDefinition({
+          id: wf.workflowKey,
+          name: wf.name,
+          savedAt: new Date().toISOString(),
+          schema: parsedSchema
+        });
+      }
+    }
+    return {
+      dryRun,
+      applied: !dryRun,
+      workflowKey: wf.workflowKey,
+      importedWorkflowVersionNumber: dryRun ? null : 1,
+      workflowsToCreate: exists ? [] : [wf.workflowKey],
+      workflowsToUpdate: exists ? [wf.workflowKey] : [],
+      formsToCreate: (manifest.payload.forms || []).map(f => f.id),
+      formsToUpdate: [],
+      smartObjectsToCreate: (manifest.payload.smartObjects || []).map(s => `${s.name}@1`),
+      smartObjectsToUpdate: [],
+      missingConnections,
+      createdConnectionPlaceholders: dryRun ? [] : missingConnections.map(c => c.id)
+    };
   }
 }
 

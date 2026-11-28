@@ -56,6 +56,14 @@ public class SystemUserConfiguration : IEntityTypeConfiguration<SystemUser>
         builder.Property(u => u.LockoutEnd)
             .IsRequired(false);
 
+        builder.Property(u => u.EncryptedTotpSecret)
+            .HasMaxLength(2000)
+            .IsRequired(false);
+
+        builder.Property(u => u.IsMfaEnabled)
+            .HasDefaultValue(false)
+            .IsRequired();
+
         builder.Property(u => u.AvatarUrl)
             .HasMaxLength(1000)
             .IsRequired(false);

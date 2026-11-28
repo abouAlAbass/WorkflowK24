@@ -41,6 +41,22 @@ public class WorkflowDefinitionConfiguration : IEntityTypeConfiguration<Workflow
             .HasMaxLength(255)
             .IsRequired();
 
+        builder.Property(d => d.TriggerConfigJson)
+            .IsRequired(false);
+
+        builder.Property(d => d.WebhookSecretEncrypted)
+            .IsRequired(false);
+
+        builder.Property(d => d.CronExpression)
+            .HasMaxLength(100)
+            .IsRequired(false);
+
+        builder.Property(d => d.LastCronTriggeredAt)
+            .IsRequired(false);
+
+        builder.HasIndex(d => d.CronExpression)
+            .HasDatabaseName("IX_WorkflowDefinitions_CronExpression");
+
         builder.Property(d => d.CreatedAt)
             .IsRequired();
 

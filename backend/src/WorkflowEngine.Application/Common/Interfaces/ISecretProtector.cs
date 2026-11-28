@@ -10,13 +10,17 @@ public static class SecretPurposes
     public const string Connections = "Tamam.Connections.Secrets";
     public const string UserCredentials = "Tamam.UserCredentials.Secrets";
     public const string ExternalTokens = "Tamam.ExternalTokens.Secrets";
+    public const string Webhooks = "Tamam.Webhooks.Secrets";
+    public const string UserMfa = "Tamam.Users.Mfa";
 
     public static readonly IReadOnlyList<string> All = new[]
     {
         AuthProviders,
         Connections,
         UserCredentials,
-        ExternalTokens
+        ExternalTokens,
+        Webhooks,
+        UserMfa
     };
 
     public static bool IsValid(string? purpose) =>

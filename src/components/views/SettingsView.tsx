@@ -34,6 +34,7 @@ import type {
   ConnectionServiceType,
   ConnectionTestResult,
   ConnectionUsageResponse,
+  MfaSetupResponse,
   SystemSettingsData
 } from '../../types/workflow';
 
@@ -115,6 +116,14 @@ export const SettingsView: React.FC = () => {
 
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // User MFA TOTP enrollment state
+  const [userMfaEnabled, setUserMfaEnabled] = useState(false);
+  const [mfaSetup, setMfaSetup] = useState<MfaSetupResponse | null>(null);
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaBusy, setMfaBusy] = useState(false);
+  const [mfaError, setMfaError] = useState<string | null>(null);
+  const [mfaSuccess, setMfaSuccess] = useState<string | null>(null);
 
   // External Connections state (secrets are never displayed)
   const [connections, setConnections] = useState<ConnectionRecord[]>([]);
@@ -204,6 +213,15 @@ export const SettingsView: React.FC = () => {
         console.warn('Failed to load settings:', err);
       });
 
+    getWorkflowRepository()
+      .getCurrentUserProfile()
+      .then((profile) => {
+        if (isMounted && profile) {
+          setUserMfaEnabled(Boolean(profile.isMfaEnabled));
+        }
+      })
+      .catch(() => {});
+
     loadConnections();
 
     return () => {
@@ -223,6 +241,45 @@ export const SettingsView: React.FC = () => {
       console.error('Failed to save system settings:', err);
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const handleStartMfaSetup = async () => {
+    setMfaBusy(true);
+    setMfaError(null);
+    setMfaSuccess(null);
+    try {
+      const setup = await getWorkflowRepository().setupMfa();
+      setMfaSetup(setup);
+      setMfaCode('');
+    } catch (err: any) {
+      setMfaError(err?.message || "Impossible d'initialiser la configuration MFA TOTP.");
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
+  const handleConfirmMfaSetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(mfaCode.trim())) {
+      setMfaError('Saisissez un code à 6 chiffres généré par votre application Authenticator.');
+      return;
+    }
+    setMfaBusy(true);
+    setMfaError(null);
+    setMfaSuccess(null);
+    try {
+      const res = await getWorkflowRepository().confirmMfa(mfaCode.trim());
+      if (res.mfaEnabled) {
+        setUserMfaEnabled(true);
+        setMfaSetup(null);
+        setMfaCode('');
+        setMfaSuccess('MFA TOTP activé avec succès sur votre compte.');
+      }
+    } catch (err: any) {
+      setMfaError(err?.message || 'Code TOTP invalide.');
+    } finally {
+      setMfaBusy(false);
     }
   };
 
@@ -1345,6 +1402,124 @@ export const SettingsView: React.FC = () => {
 
       {/* Personal Credential Vault (Mes Identifiants Externes) */}
       <PersonalVaultPanel />
+
+      {/* MFA TOTP Security & Personal Enrollment */}
+      <div className="p-6 rounded-3xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] shadow-xs space-y-4 transition-colors">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0] dark:border-[#334155]">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <div>
+              <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-white">
+                Sécurité &amp; Authentification MFA (TOTP RFC 6238)
+              </h3>
+              <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                Activez la double authentification TOTP sur votre compte et pilotez l&apos;obligation globale de connexion MFA.
+              </p>
+            </div>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-full text-[11px] font-bold border w-fit ${
+              userMfaEnabled
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+            }`}
+          >
+            {userMfaEnabled ? 'MFA TOTP Actif' : 'MFA Non Activé'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+          {/* Global MFA Enforcement Toggle */}
+          <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-slate-900/70 border border-[#E2E8F0] dark:border-slate-700 space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <label htmlFor="settings-mfa-enforced" className="font-bold text-[#0F172A] dark:text-slate-100 block">
+                  Imposer MFA à tous les utilisateurs (mfaEnforced)
+                </label>
+                <p className="text-[11px] text-[#64748B] dark:text-slate-400">
+                  Lorsque cette option est activée et enregistrée, chaque connexion exige un code TOTP à 6 chiffres avant l&apos;émission du JWT.
+                </p>
+              </div>
+              <input
+                id="settings-mfa-enforced"
+                type="checkbox"
+                checked={settings.mfaEnforced}
+                onChange={(e) => setSettings({ ...settings, mfaEnforced: e.target.checked })}
+                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+              />
+            </div>
+          </div>
+
+          {/* Personal TOTP Enrollment */}
+          <div className="p-4 rounded-2xl bg-[#F8FAFC] dark:bg-slate-900/70 border border-[#E2E8F0] dark:border-slate-700 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-[#0F172A] dark:text-slate-100">
+                Mon application Authenticator (TOTP)
+              </span>
+              {!mfaSetup && (
+                <button
+                  type="button"
+                  disabled={mfaBusy}
+                  onClick={handleStartMfaSetup}
+                  className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold text-[11px] cursor-pointer"
+                >
+                  {userMfaEnabled ? 'Réinitialiser TOTP' : 'Activer MFA (TOTP)'}
+                </button>
+              )}
+            </div>
+
+            {mfaError && (
+              <div role="alert" className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-semibold">
+                {mfaError}
+              </div>
+            )}
+            {mfaSuccess && (
+              <div role="status" className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-semibold">
+                {mfaSuccess}
+              </div>
+            )}
+
+            {mfaSetup && (
+              <form onSubmit={handleConfirmMfaSetup} className="space-y-3">
+                <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-800 space-y-1.5 text-[11px]">
+                  <div>
+                    <span className="font-bold text-slate-500">Secret Base32 : </span>
+                    <code className="font-mono font-bold text-indigo-700 dark:text-indigo-300 select-all">{mfaSetup.secret}</code>
+                  </div>
+                  <div className="break-all">
+                    <span className="font-bold text-slate-500">URI otpauth:// : </span>
+                    <code className="font-mono text-[10px] text-slate-700 dark:text-slate-300 select-all">{mfaSetup.otpAuthUri}</code>
+                  </div>
+                </div>
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <label htmlFor="settings-mfa-confirm-code" className="font-bold text-[#0F172A] dark:text-slate-200 block mb-1">
+                      Code à 6 chiffres de confirmation
+                    </label>
+                    <input
+                      id="settings-mfa-confirm-code"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={mfaCode}
+                      onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="123456"
+                      className="w-full bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 rounded-xl p-2 text-xs font-mono tracking-widest"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={mfaBusy}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold cursor-pointer"
+                  >
+                    Confirmer
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Card 1: SMTP Mail Connector */}

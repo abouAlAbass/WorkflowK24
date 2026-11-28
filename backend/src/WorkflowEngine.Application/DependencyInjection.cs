@@ -30,11 +30,16 @@ public static class DependencyInjection
 
         services.AddScoped<INodeExecutor, HttpNodeExecutor>();
         services.AddScoped<INodeExecutor, SmartObjectNodeExecutor>();
+        services.AddScoped<INodeExecutor, SetVariableNodeExecutor>();
+        services.AddScoped<INodeExecutor, TimerNodeExecutor>();
         services.AddScoped<INodeExecutorRegistry, NodeExecutorRegistry>();
 
         services.AddScoped<IWorkflowExecutionEngine, WorkflowExecutionEngine>();
         services.AddScoped<IWorkflowInstanceStarter, WorkflowInstanceStarter>();
         services.AddScoped<ITaskEscalationService, TaskEscalationService>();
+        services.AddScoped<ITimerResumeService, TimerResumeService>();
+        services.AddScoped<ICronTriggerService, CronTriggerService>();
+        services.AddScoped<IEnvironmentPackageService, EnvironmentPackageService>();
         services.AddScoped<ISmartFormValidationEngine, SmartFormValidationEngine>();
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 

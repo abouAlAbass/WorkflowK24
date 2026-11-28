@@ -13,7 +13,9 @@ import {
   Globe,
   Database,
   GitFork,
-  GitMerge
+  GitMerge,
+  Timer,
+  Variable
 } from 'lucide-react';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
 import { useTheme } from '../../hooks/useTheme';
@@ -27,6 +29,8 @@ import { HttpConfig } from './HttpConfig';
 import { SmartObjectConfig } from './SmartObjectConfig';
 import { ParallelSplitConfig } from './ParallelSplitConfig';
 import { ParallelJoinConfig } from './ParallelJoinConfig';
+import { TimerConfig } from './TimerConfig';
+import { SetVariableConfig } from './SetVariableConfig';
 import type { WorkflowNodeCustomData } from '../../types/workflow';
 
 export const ConfigDrawer: React.FC = () => {
@@ -53,6 +57,8 @@ export const ConfigDrawer: React.FC = () => {
       case 'smartObject': return <Database className="w-4 h-4 text-[#0D9488]" />;
       case 'parallelSplit': return <GitFork className="w-4 h-4 text-[#0284C7]" />;
       case 'parallelJoin': return <GitMerge className="w-4 h-4 text-[#0F766E]" />;
+      case 'timer': return <Timer className="w-4 h-4 text-[#EA580C]" />;
+      case 'setVariable': return <Variable className="w-4 h-4 text-[#9333EA]" />;
       default: return <Sliders className="w-4 h-4 text-[#475569]" />;
     }
   };
@@ -81,6 +87,10 @@ export const ConfigDrawer: React.FC = () => {
         return <ParallelSplitConfig nodeId={selectedNode.id} data={data} />;
       case 'parallelJoin':
         return <ParallelJoinConfig nodeId={selectedNode.id} data={data} />;
+      case 'timer':
+        return <TimerConfig nodeId={selectedNode.id} data={data} />;
+      case 'setVariable':
+        return <SetVariableConfig nodeId={selectedNode.id} data={data} />;
       default:
         return (
           <div className="text-xs text-[#475569] dark:text-slate-300 p-4">
