@@ -12,6 +12,7 @@ public interface IWorkflowDefinitionRepository
     Task<WorkflowDefinition?> GetByKeyWithVersionsAsync(string workflowKey, CancellationToken ct = default);
     Task<WorkflowVersion?> GetActiveVersionByKeyAsync(string workflowKey, CancellationToken ct = default);
     Task<IReadOnlyList<WorkflowDefinition>> GetAllAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<WorkflowDefinition>> GetScheduledDefinitionsAsync(CancellationToken ct = default);
     void Add(WorkflowDefinition definition);
     void Update(WorkflowDefinition definition);
     Task<bool> DeleteByKeyAsync(string workflowKey, CancellationToken ct = default);

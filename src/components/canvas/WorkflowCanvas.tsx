@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useEffect } from 'react';
 import { 
   ReactFlow, 
   Background, 
@@ -23,8 +23,10 @@ import { HttpNode } from '../nodes/HttpNode';
 import { SmartObjectNode } from '../nodes/SmartObjectNode';
 import { ParallelSplitNode } from '../nodes/ParallelSplitNode';
 import { ParallelJoinNode } from '../nodes/ParallelJoinNode';
+import { TimerNode } from '../nodes/TimerNode';
+import { SetVariableNode } from '../nodes/SetVariableNode';
 import { CustomEdge } from './CustomEdge';
-import { ArrowLeft, ChevronRight, Layers, Sparkles } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Layers, Sparkles, Undo2, Redo2 } from 'lucide-react';
 import type { NodeType, WorkflowNodeCustomData } from '../../types/workflow';
 
 const CanvasContent: React.FC = () => {
@@ -40,8 +42,41 @@ const CanvasContent: React.FC = () => {
     activeStageId,
     stageStack,
     exitStage,
-    navigateToStageBreadcrumb
+    navigateToStageBreadcrumb,
+    canUndo,
+    canRedo,
+    undo,
+    redo
   } = useWorkflowStore();
+
+  useEffect(() => {
+    const handleUndoRedoKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const key = e.key.toLowerCase();
+        if (key === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          undo();
+        } else if (key === 'y' || (key === 'z' && e.shiftKey)) {
+          e.preventDefault();
+          redo();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleUndoRedoKeyDown);
+    return () => window.removeEventListener('keydown', handleUndoRedoKeyDown);
+  }, [undo, redo]);
 
   const { theme } = useTheme();
   const isDark = theme === 'dark';
@@ -59,6 +94,8 @@ const CanvasContent: React.FC = () => {
     smartObject: SmartObjectNode,
     parallelSplit: ParallelSplitNode,
     parallelJoin: ParallelJoinNode,
+    timer: TimerNode,
+    setVariable: SetVariableNode,
   }), []);
 
   const edgeTypes = useMemo(() => ({
@@ -193,6 +230,42 @@ const CanvasContent: React.FC = () => {
           color={isDark ? '#334155' : '#CBD5E1'} 
         />
 
+        {/* Canvas Undo / Redo Floating Toolbar */}
+        <div
+          data-testid="canvas-undo-redo-toolbar"
+          className={`absolute ${activeStageId ? 'top-20' : 'top-4'} start-4 z-10 flex items-center gap-1 p-1 rounded-xl border shadow-md backdrop-blur-md pointer-events-auto transition-colors ${
+            isDark
+              ? 'bg-slate-900/90 border-slate-700 text-slate-100'
+              : 'bg-white/90 border-slate-300 text-[#0F172A]'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={undo}
+            disabled={!canUndo}
+            aria-label="Undo"
+            data-testid="canvas-undo-btn"
+            title="Undo (Ctrl+Z)"
+            className="p-2 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <Undo2 className="w-4 h-4" />
+            <span className="hidden sm:inline">Undo</span>
+          </button>
+          <div className="w-px h-4 bg-slate-200 dark:bg-slate-700" />
+          <button
+            type="button"
+            onClick={redo}
+            disabled={!canRedo}
+            aria-label="Redo"
+            data-testid="canvas-redo-btn"
+            title="Redo (Ctrl+Y)"
+            className="p-2 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <Redo2 className="w-4 h-4" />
+            <span className="hidden sm:inline">Redo</span>
+          </button>
+        </div>
+
         {/* 5. Restyle Minimap grouped with zoom controls */}
         <div className="absolute bottom-4 right-4 z-10 flex flex-col items-end gap-2 pointer-events-none">
           <Controls 
@@ -226,6 +299,8 @@ const CanvasContent: React.FC = () => {
                 case 'http': return '#0891B2';
                 case 'parallelSplit': return '#0284C7';
                 case 'parallelJoin': return '#0F766E';
+                case 'timer': return '#EA580C';
+                case 'setVariable': return '#9333EA';
                 default: return '#94A3B8';
               }
             }}

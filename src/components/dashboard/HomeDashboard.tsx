@@ -13,12 +13,17 @@ import {
   Terminal, 
   ChevronRight,
   X,
-  MessageSquare
+  MessageSquare,
+  Package
 } from 'lucide-react';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
 import type { ActionItemTask, InstanceStatus } from '../../types/workflow';
 
-export const HomeDashboard: React.FC = () => {
+interface HomeDashboardProps {
+  onOpenPackageModal?: () => void;
+}
+
+export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onOpenPackageModal }) => {
   const { 
     actionItemTasks, 
     activeInstances, 
@@ -106,6 +111,16 @@ export const HomeDashboard: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {onOpenPackageModal && (
+            <button
+              type="button"
+              onClick={onOpenPackageModal}
+              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-indigo-200 border border-indigo-500/40 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+            >
+              <Package className="w-3.5 h-3.5 text-indigo-300" />
+              <span>Packages (.tamam.json)</span>
+            </button>
+          )}
           <button
             onClick={() => setCurrentTab('designer')}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-xs transition-all cursor-pointer"

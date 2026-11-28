@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Workflow,
   Home,
@@ -30,7 +30,9 @@ import { useSmartFormStore } from '../../store/useSmartFormStore';
 import { useTheme } from '../../hooks/useTheme';
 import { getWorkflowRepository, repositoryManager } from '../../services/repositoryManager';
 import type { NavigationTab, Environment } from '../../types/workflow';
+import { canAccessRoute } from '../../types/roles';
 import { ThemeSelector } from '../header/ThemeSelector';
+import { GlobalSearchModal } from '../modals/GlobalSearchModal';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -61,7 +63,18 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [passwordFeedback, setPasswordFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsGlobalSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
 
   const repo = getWorkflowRepository();
   const authSession = repo.getAuthSession();
@@ -118,6 +131,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     { id: 'users', label: t.nav.users, icon: <Users className="w-4 h-4" /> },
     { id: 'settings', label: t.nav.settings, icon: <Settings className="w-4 h-4" /> },
   ];
+
+  const visibleNavItems = isConnected
+    ? navItems.filter((item) => canAccessRoute(activeUser.role, item.id))
+    : navItems;
 
   const getEnvBadgeStyle = (env: Environment) => {
     switch (env) {
@@ -194,18 +211,21 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
         {/* Center Global Search (WCAG AA Compliant contrast) */}
         <div className="hidden md:flex items-center flex-1 max-w-md mx-8 relative">
-          <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t.common.searchPlaceholder}
+          <button
+            type="button"
+            onClick={() => setIsGlobalSearchOpen(true)}
             aria-label="Search workflows and tasks"
-            className="w-full bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#CBD5E1] dark:border-slate-700 rounded-xl ps-10 pe-12 py-1.5 text-xs text-[#0F172A] dark:text-slate-100 placeholder-[#64748B] dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] transition-all"
-          />
-          <kbd className="absolute end-3 top-1/2 -translate-y-1/2 text-[10px] font-mono font-medium text-[#64748B] dark:text-slate-400 bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-[#CBD5E1] dark:border-slate-700 shadow-2xs">
-            ⌘K
-          </kbd>
+            data-testid="global-search-trigger"
+            className="w-full flex items-center justify-between bg-[#F8FAFC] dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-[#CBD5E1] dark:border-slate-700 rounded-xl ps-3.5 pe-3 py-1.5 text-xs text-[#64748B] dark:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] transition-all cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5 truncate">
+              <Search className="w-4 h-4 text-[#64748B] dark:text-slate-400 shrink-0" />
+              <span className="truncate">{t.common.searchPlaceholder}</span>
+            </span>
+            <kbd className="text-[10px] font-mono font-medium text-[#64748B] dark:text-slate-400 bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-[#CBD5E1] dark:border-slate-700 shadow-2xs shrink-0 ms-2">
+              ⌘K
+            </kbd>
+          </button>
         </div>
 
         {/* Right Top Bar Actions */}
@@ -530,7 +550,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         >
           {/* Nav Items List */}
           <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const isActive = currentTab === item.id;
               return (
                 <button
@@ -596,6 +616,14 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           {children}
         </main>
       </div>
+
+      {/* Global Command Palette (⌘K / Ctrl+K) */}
+      <GlobalSearchModal
+        isOpen={isGlobalSearchOpen}
+        onClose={() => setIsGlobalSearchOpen(false)}
+        userRole={activeUser.role}
+        isConnected={isConnected}
+      />
     </div>
   );
 };

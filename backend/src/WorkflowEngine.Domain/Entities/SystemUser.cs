@@ -17,6 +17,8 @@ public class SystemUser
     public string AvatarUrl { get; private set; } = string.Empty;
     public int FailedLoginCount { get; private set; }
     public DateTime? LockoutEnd { get; private set; }
+    public string? EncryptedTotpSecret { get; private set; }
+    public bool IsMfaEnabled { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
@@ -85,6 +87,35 @@ public class SystemUser
     public bool VerifyPassword(string plainTextPassword)
     {
         return PasswordHasher.VerifyPassword(plainTextPassword, PasswordHash);
+    }
+
+    public void SetPendingTotpSecret(string encryptedTotpSecret)
+    {
+        if (string.IsNullOrWhiteSpace(encryptedTotpSecret))
+        {
+            throw new ArgumentException("Encrypted TOTP secret is required.", nameof(encryptedTotpSecret));
+        }
+
+        EncryptedTotpSecret = encryptedTotpSecret;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void EnableMfa()
+    {
+        if (string.IsNullOrWhiteSpace(EncryptedTotpSecret))
+        {
+            throw new InvalidOperationException("Cannot enable MFA before a TOTP secret has been provisioned.");
+        }
+
+        IsMfaEnabled = true;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void DisableMfa()
+    {
+        IsMfaEnabled = false;
+        EncryptedTotpSecret = null;
+        UpdatedAt = DateTime.UtcNow;
     }
 
     public void UpdateProfile(string name, string role, string group, string status, string? avatarUrl = null)

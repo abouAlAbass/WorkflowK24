@@ -1,21 +1,29 @@
 import React, { useState } from 'react';
-import { Play, Plus, Trash2, FileSpreadsheet, RefreshCw } from 'lucide-react';
+import { Play, Plus, Trash2, FileSpreadsheet, RefreshCw, Copy, Check, KeyRound, Clock, Webhook } from 'lucide-react';
 import type { WorkflowNodeCustomData, TriggerType, WorkflowVariable } from '../../types/workflow';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
 import { useSmartFormStore } from '../../store/useSmartFormStore';
+import { getWorkflowRepository } from '../../services/repositoryManager';
 
 interface TriggerConfigProps {
   nodeId: string;
   data: WorkflowNodeCustomData;
 }
 
+const CRON_PRESETS: Array<{ label: string; expr: string }> = [
+  { label: 'Every 5m', expr: '*/5 * * * *' },
+  { label: 'Hourly', expr: '0 * * * *' },
+  { label: 'Daily 08:00', expr: '0 8 * * *' },
+  { label: 'Weekdays 09:00', expr: '0 9 * * 1-5' }
+];
+
 export const TriggerConfig: React.FC<TriggerConfigProps> = ({ nodeId, data }) => {
-  const { updateNodeData, setCurrentTab } = useWorkflowStore();
+  const { updateNodeData, setCurrentTab, workflowName } = useWorkflowStore();
   const { forms, selectForm } = useSmartFormStore();
 
   const trigger = data.triggerData || {
     label: 'Workflow Trigger',
-    triggerType: 'form' as TriggerType,
+    triggerType: 'manual' as TriggerType,
     eventName: 'On_Start',
     variables: []
   };
@@ -23,12 +31,60 @@ export const TriggerConfig: React.FC<TriggerConfigProps> = ({ nodeId, data }) =>
   const [varName, setVarName] = useState('');
   const [varType, setVarType] = useState<'string' | 'number' | 'boolean' | 'date'>('string');
   const [varDefault, setVarDefault] = useState('');
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedSecret, setCopiedSecret] = useState(false);
+  const [rotatedSecret, setRotatedSecret] = useState<string | null>(null);
+  const [rotating, setRotating] = useState(false);
+  const [rotateError, setRotateError] = useState<string | null>(null);
+
+  const workflowKey = (workflowName || 'workflow')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'workflow';
+
+  const apiBase = (import.meta.env.VITE_API_BASE_URL as string) || `${window.location.origin}/api`;
+  const webhookUrl = `${apiBase.replace(/\/$/, '')}/webhooks/${workflowKey}`;
+
+  const handleCopyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(webhookUrl);
+      setCopiedUrl(true);
+      setTimeout(() => setCopiedUrl(false), 2000);
+    } catch {
+      // Fallback ignored in headless environments
+    }
+  };
+
+  const handleCopySecret = async () => {
+    if (!rotatedSecret) return;
+    try {
+      await navigator.clipboard.writeText(rotatedSecret);
+      setCopiedSecret(true);
+      setTimeout(() => setCopiedSecret(false), 2000);
+    } catch {
+      // Fallback ignored in headless environments
+    }
+  };
+
+  const handleRotateSecret = async () => {
+    setRotating(true);
+    setRotateError(null);
+    try {
+      const result = await getWorkflowRepository().rotateWebhookSecret(workflowKey);
+      setRotatedSecret(result.secret);
+    } catch (err: unknown) {
+      setRotateError(err instanceof Error ? err.message : 'Save the workflow definition first to rotate its webhook secret.');
+    } finally {
+      setRotating(false);
+    }
+  };
 
   const handleTriggerTypeChange = (type: TriggerType) => {
     updateNodeData(nodeId, {
       triggerData: {
         ...trigger,
-        triggerType: type
+        triggerType: type,
+        webhookEnabled: type === 'webhook'
       }
     });
   };
@@ -81,21 +137,137 @@ export const TriggerConfig: React.FC<TriggerConfigProps> = ({ nodeId, data }) =>
       </div>
 
       <div className="space-y-1.5">
-        <label className="text-xs font-bold text-[#0F172A] dark:text-slate-200 flex items-center gap-1.5">
+        <label htmlFor="trigger-event-type" className="text-xs font-bold text-[#0F172A] dark:text-slate-200 flex items-center gap-1.5">
           <Play className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />
-          <span>Trigger Event Type</span>
+          <span>Mode de déclenchement</span>
         </label>
         <select
+          id="trigger-event-type"
           value={trigger.triggerType}
           onChange={(e) => handleTriggerTypeChange(e.target.value as TriggerType)}
           className={inputClass}
         >
-          <option value="form">📋 Tamam Form Submission</option>
-          <option value="schedule">⏰ Timer Schedule (Cron)</option>
-          <option value="webhook">🌐 Webhook / API Listener</option>
-          <option value="item_created">🗄️ Database Record Event</option>
+          <option value="manual">Manuel</option>
+          <option value="form">Formulaire SmartForm</option>
+          <option value="webhook">Webhook HMAC (SHA-256)</option>
+          <option value="cron">Planification CRON</option>
+          <option value="schedule">Planification CRON (Legacy)</option>
+          <option value="item_created">Database Record Event</option>
         </select>
       </div>
+
+      {trigger.triggerType === 'webhook' && (
+        <div className="p-3 rounded-2xl border border-cyan-200 dark:border-cyan-900/60 bg-cyan-50/40 dark:bg-cyan-950/20 space-y-3">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#0891B2] dark:text-cyan-300">
+            <Webhook className="w-3.5 h-3.5" />
+            <span>Webhook HMAC-SHA256</span>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="trigger-webhook-url" className="text-[11px] font-bold text-[#475569] dark:text-slate-300 block">
+              URL du Webhook (POST)
+            </label>
+            <div className="flex gap-1.5">
+              <input
+                id="trigger-webhook-url"
+                type="text"
+                readOnly
+                value={webhookUrl}
+                className={`${inputClass} font-mono !text-[11px] flex-1`}
+              />
+              <button
+                type="button"
+                onClick={handleCopyUrl}
+                className="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-cyan-300 dark:border-cyan-800 text-[#0891B2] dark:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                title="Copy Webhook URL"
+                aria-label="Copy Webhook URL"
+              >
+                {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={rotating}
+            onClick={handleRotateSecret}
+            className="w-full py-2 px-3 rounded-xl bg-[#0891B2] hover:bg-cyan-700 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            <span>{rotating ? 'Régénération...' : 'Régénérer le secret HMAC'}</span>
+          </button>
+
+          {rotatedSecret && (
+            <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 space-y-1.5">
+              <p className="text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                Nouveau secret (affiché une seule fois) :
+              </p>
+              <div className="flex gap-1.5 items-center">
+                <code className="text-[10px] font-mono break-all flex-1 text-[#0F172A] dark:text-slate-100">
+                  {rotatedSecret}
+                </code>
+                <button
+                  type="button"
+                  onClick={handleCopySecret}
+                  className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 cursor-pointer shrink-0"
+                  aria-label="Copy HMAC Secret"
+                >
+                  {copiedSecret ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {rotateError && (
+            <div role="alert" className="text-[11px] font-semibold text-rose-700 dark:text-rose-400">
+              {rotateError}
+            </div>
+          )}
+
+          <p className="text-[10px] text-[#475569] dark:text-slate-400 leading-relaxed">
+            En-têtes requis : <code className="font-mono">X-Tamam-Signature: sha256=&lt;hmac&gt;</code> et{' '}
+            <code className="font-mono">X-Tamam-Delivery-Id</code>. Payload injecté dans{' '}
+            <code className="font-mono">vars.webhookPayload</code>.
+          </p>
+        </div>
+      )}
+
+      {(trigger.triggerType === 'cron' || trigger.triggerType === 'schedule') && (
+        <div className="p-3 rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/20 space-y-2.5">
+          <label htmlFor="trigger-cron-expression" className="text-xs font-bold text-[#0F172A] dark:text-slate-200 flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-[#D97706] dark:text-amber-400" />
+            <span>Expression CRON (UTC)</span>
+          </label>
+          <input
+            id="trigger-cron-expression"
+            type="text"
+            value={trigger.cronExpression || ''}
+            onChange={(e) =>
+              updateNodeData(nodeId, {
+                triggerData: { ...trigger, cronExpression: e.target.value }
+              })
+            }
+            className={`${inputClass} font-mono`}
+            placeholder="*/5 * * * *"
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {CRON_PRESETS.map((preset) => (
+              <button
+                key={preset.expr}
+                type="button"
+                onClick={() =>
+                  updateNodeData(nodeId, {
+                    triggerData: { ...trigger, cronExpression: preset.expr }
+                  })
+                }
+                className="px-2 py-1 rounded-lg text-[10px] font-mono font-bold bg-white dark:bg-slate-800 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60 cursor-pointer"
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {trigger.triggerType === 'form' && (
         <div className="p-3 rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 space-y-2.5">

@@ -18,7 +18,12 @@ import type {
   CreateDelegationRulePayload,
   PublicAuthProvidersResponse,
   AuthProviderRecord,
-  UpsertAuthProviderPayload
+  UpsertAuthProviderPayload,
+  WebhookSecretRotatedResponse,
+  MfaSetupResponse,
+  CurrentUserProfile,
+  EnvironmentPackageManifest,
+  PackageImportReport
 } from '../types/workflow';
 import type { UserDirectoryItem, SmartObjectLookupPage } from '../types/smartform';
 import { hasPermission, PERMISSIONS, ROLES } from '../types/roles';
@@ -90,6 +95,72 @@ export class HttpWorkflowRepository implements WorkflowRepository {
 
     const data = await response.json();
     const session: AuthSession = {
+      token: data.token || '',
+      user: {
+        id: data.userId,
+        name: data.name,
+        email: data.email,
+        role: data.role,
+        group: data.group,
+        status: 'Active',
+        avatarUrl: '/avatars/user-2.svg'
+      },
+      requiresMfa: Boolean(data.requiresMfa),
+      mfaChallengeToken: data.mfaChallengeToken ?? null,
+      mfaSetupRequired: Boolean(data.mfaSetupRequired)
+    };
+
+    if (!session.requiresMfa && session.token) {
+      this.saveAuth(session);
+    }
+    return session;
+  }
+
+  async getCurrentUserProfile(): Promise<CurrentUserProfile | null> {
+    if (!this.authSession?.token) return null;
+    const response = await fetch(`${this.baseUrl}/auth/me`, {
+      headers: this.getHeaders()
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  }
+
+  async setupMfa(mfaChallengeToken?: string): Promise<MfaSetupResponse> {
+    const response = await fetch(`${this.baseUrl}/auth/mfa/setup`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify(mfaChallengeToken ? { mfaChallengeToken } : {})
+    });
+    if (!response.ok) {
+      await this.parseErrorAndThrow(response, 'Failed to initiate MFA TOTP setup.');
+    }
+    return await response.json();
+  }
+
+  async confirmMfa(code: string, mfaChallengeToken?: string): Promise<{ mfaEnabled: boolean; message: string }> {
+    const response = await fetch(`${this.baseUrl}/auth/mfa/confirm`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ code, mfaChallengeToken: mfaChallengeToken || null })
+    });
+    if (!response.ok) {
+      await this.parseErrorAndThrow(response, 'Invalid 6-digit TOTP code.');
+    }
+    return await response.json();
+  }
+
+  async verifyMfa(mfaChallengeToken: string, code: string): Promise<AuthSession> {
+    const response = await fetch(`${this.baseUrl}/auth/mfa/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mfaChallengeToken, code })
+    });
+    if (!response.ok) {
+      await this.parseErrorAndThrow(response, 'MFA verification failed.');
+    }
+
+    const data = await response.json();
+    const session: AuthSession = {
       token: data.token,
       user: {
         id: data.userId,
@@ -101,9 +172,32 @@ export class HttpWorkflowRepository implements WorkflowRepository {
         avatarUrl: '/avatars/user-2.svg'
       }
     };
-
     this.saveAuth(session);
     return session;
+  }
+
+  async exportPackage(workflowKey: string, versionNumber?: number): Promise<EnvironmentPackageManifest> {
+    const response = await fetch(`${this.baseUrl}/packages/export`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ workflowKey, versionNumber: versionNumber ?? null })
+    });
+    if (!response.ok) {
+      await this.parseErrorAndThrow(response, `Failed to export package for '${workflowKey}'.`);
+    }
+    return await response.json();
+  }
+
+  async importPackage(manifest: EnvironmentPackageManifest, dryRun: boolean): Promise<PackageImportReport> {
+    const response = await fetch(`${this.baseUrl}/packages/import`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ manifest, dryRun })
+    });
+    if (!response.ok) {
+      await this.parseErrorAndThrow(response, 'Failed to import environment package.');
+    }
+    return await response.json();
   }
 
   logout(): void {
@@ -184,6 +278,19 @@ export class HttpWorkflowRepository implements WorkflowRepository {
     if (!response.ok && response.status !== 404) {
       throw new Error(`Failed to delete definition '${id}': ${response.statusText}`);
     }
+  }
+
+  async rotateWebhookSecret(workflowKey: string): Promise<WebhookSecretRotatedResponse> {
+    const response = await fetch(`${this.baseUrl}/definitions/${encodeURIComponent(workflowKey)}/webhook-secret/rotate`, {
+      method: 'POST',
+      headers: this.getHeaders()
+    });
+
+    if (!response.ok) {
+      await this.parseErrorAndThrow(response, `Failed to rotate webhook secret for '${workflowKey}'.`);
+    }
+
+    return await response.json();
   }
 
   private static formatDurationSeconds(seconds?: number): string {
@@ -1246,7 +1353,7 @@ export class HttpWorkflowRepository implements WorkflowRepository {
 
     const data = await response.json();
     const session: AuthSession = {
-      token: data.token,
+      token: data.token || '',
       user: {
         id: data.userId,
         name: data.name,
@@ -1255,10 +1362,15 @@ export class HttpWorkflowRepository implements WorkflowRepository {
         group: data.group,
         status: 'Active',
         avatarUrl: '/avatars/user-2.svg'
-      }
+      },
+      requiresMfa: Boolean(data.requiresMfa),
+      mfaChallengeToken: data.mfaChallengeToken ?? null,
+      mfaSetupRequired: Boolean(data.mfaSetupRequired)
     };
 
-    this.saveAuth(session);
+    if (!session.requiresMfa && session.token) {
+      this.saveAuth(session);
+    }
     return session;
   }
 

@@ -29,7 +29,12 @@ import type {
   CreateDelegationRulePayload,
   PublicAuthProvidersResponse,
   AuthProviderRecord,
-  UpsertAuthProviderPayload
+  UpsertAuthProviderPayload,
+  WebhookSecretRotatedResponse,
+  MfaSetupResponse,
+  CurrentUserProfile,
+  EnvironmentPackageManifest,
+  PackageImportReport
 } from '../types/workflow';
 import type { UserDirectoryItem, SmartObjectLookupPage } from '../types/smartform';
 
@@ -38,6 +43,9 @@ export type AppMode = 'demo' | 'connected';
 export interface AuthSession {
   token: string;
   user: UserRecord;
+  requiresMfa?: boolean;
+  mfaChallengeToken?: string | null;
+  mfaSetupRequired?: boolean;
 }
 
 export interface ActiveBottleneck {
@@ -65,11 +73,20 @@ export interface WorkflowRepository {
   logout(): void;
   getAuthSession(): AuthSession | null;
   changePassword?(currentPassword: string, newPassword: string): Promise<void>;
+  getCurrentUserProfile(): Promise<CurrentUserProfile | null>;
+  setupMfa(mfaChallengeToken?: string): Promise<MfaSetupResponse>;
+  confirmMfa(code: string, mfaChallengeToken?: string): Promise<{ mfaEnabled: boolean; message: string }>;
+  verifyMfa(mfaChallengeToken: string, code: string): Promise<AuthSession>;
+
+  // Environment Packages (.tamam.json)
+  exportPackage(workflowKey: string, versionNumber?: number): Promise<EnvironmentPackageManifest>;
+  importPackage(manifest: EnvironmentPackageManifest, dryRun: boolean): Promise<PackageImportReport>;
 
   // Workflow Definitions
   getDefinitions(): Promise<SavedWorkflowRecord[]>;
   saveDefinition(record: SavedWorkflowRecord): Promise<void>;
   deleteDefinition(id: string): Promise<void>;
+  rotateWebhookSecret(workflowKey: string): Promise<WebhookSecretRotatedResponse>;
 
   // Execution Instances
   getInstances(): Promise<WorkflowInstance[]>;

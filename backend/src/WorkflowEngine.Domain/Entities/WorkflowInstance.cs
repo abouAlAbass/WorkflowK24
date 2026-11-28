@@ -20,6 +20,8 @@ public class WorkflowInstance
 
     public string? CurrentNodeId { get; private set; }
     public string? CurrentNodeType { get; private set; }
+    public DateTime? WakeUpAt { get; private set; }
+    public string? WaitingNodeId { get; private set; }
     public string InitiatorId { get; private set; } = default!;
     public string? ContextVariablesJson { get; private set; }
     public string? SensitiveVariableNamesJson { get; private set; }
@@ -101,6 +103,34 @@ public class WorkflowInstance
         Version++;
     }
 
+    public void ScheduleTimer(string nodeId, DateTime wakeUpAtUtc)
+    {
+        if (string.IsNullOrWhiteSpace(nodeId))
+        {
+            throw new ArgumentException("Waiting node ID is required.", nameof(nodeId));
+        }
+
+        if (Status == WorkflowStatus.Running)
+        {
+            Wait();
+        }
+        else if (Status != WorkflowStatus.Waiting)
+        {
+            WorkflowInstanceStateMachine.ValidateTransition(Status, WorkflowTrigger.Wait);
+        }
+
+        WaitingNodeId = nodeId;
+        WakeUpAt = DateTime.SpecifyKind(wakeUpAtUtc, DateTimeKind.Utc);
+        LastUpdatedAt = DateTime.UtcNow;
+    }
+
+    public void CompleteTimerWakeUp()
+    {
+        Continue();
+        WakeUpAt = null;
+        WaitingNodeId = null;
+    }
+
     public void Suspend(string reason)
     {
         WorkflowInstanceStateMachine.ValidateTransition(Status, WorkflowTrigger.Suspend);
@@ -127,6 +157,8 @@ public class WorkflowInstance
     {
         WorkflowInstanceStateMachine.ValidateTransition(Status, WorkflowTrigger.Cancel);
         Status = WorkflowStatus.Cancelled;
+        WakeUpAt = null;
+        WaitingNodeId = null;
         CompletedAt = DateTime.UtcNow;
         LastUpdatedAt = DateTime.UtcNow;
         Version++;

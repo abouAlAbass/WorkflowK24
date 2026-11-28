@@ -88,6 +88,15 @@ public class WorkflowExecutionEngine : IWorkflowExecutionEngine
         return ExecuteNodeInternalAsync(instance, graph, nodeId, isSubWorkflow: false, stepCounter, ct);
     }
 
+    public Task<string?> ResumeAfterTimerAsync(
+        WorkflowInstance instance,
+        ReactFlowGraph rootGraph,
+        string timerNodeId,
+        CancellationToken ct = default)
+    {
+        return ResumeAfterTaskAsync(instance, rootGraph, timerNodeId, selectedOutcome: string.Empty, ct: ct, tokenId: null);
+    }
+
     public async Task<string?> ResumeAfterTaskAsync(
         WorkflowInstance instance,
         ReactFlowGraph rootGraph,

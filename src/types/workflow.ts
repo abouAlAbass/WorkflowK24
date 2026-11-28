@@ -1,7 +1,7 @@
 import type { Role } from './roles';
-export type NodeType = 'trigger' | 'approval' | 'sendEmail' | 'end' | 'decision' | 'stage' | 'http' | 'smartObject' | 'parallelSplit' | 'parallelJoin';
+export type NodeType = 'trigger' | 'approval' | 'sendEmail' | 'end' | 'decision' | 'stage' | 'http' | 'smartObject' | 'parallelSplit' | 'parallelJoin' | 'timer' | 'setVariable';
 
-export type TriggerType = 'form' | 'schedule' | 'webhook' | 'item_created';
+export type TriggerType = 'manual' | 'form' | 'schedule' | 'cron' | 'webhook' | 'item_created';
 
 export interface WorkflowVariable {
   name: string;
@@ -15,7 +15,33 @@ export interface TriggerNodeData {
   eventName: string;
   variables: WorkflowVariable[];
   formId?: string;
+  cronExpression?: string;
+  webhookEnabled?: boolean;
   description?: string;
+}
+
+export interface TimerNodeData {
+  label?: string;
+  mode: 'delay' | 'until';
+  delaySeconds?: number;
+  untilIso?: string;
+}
+
+export interface VariableAssignment {
+  targetVar: string;
+  expression: string;
+}
+
+export interface SetVariableNodeData {
+  label?: string;
+  assignments: VariableAssignment[];
+}
+
+export interface WebhookSecretRotatedResponse {
+  workflowKey: string;
+  webhookUrl: string;
+  secret: string;
+  rotatedAt: string;
 }
 
 export interface ApprovalOutcome {
@@ -326,7 +352,9 @@ export type NodePayloadData =
   | HttpNodeData
   | SmartObjectNodeData
   | ParallelSplitNodeData
-  | ParallelJoinNodeData;
+  | ParallelJoinNodeData
+  | TimerNodeData
+  | SetVariableNodeData;
 
 export interface WorkflowNodeCustomData extends Record<string, unknown> {
   nodeType: NodeType;
@@ -341,6 +369,8 @@ export interface WorkflowNodeCustomData extends Record<string, unknown> {
   smartObjectData?: SmartObjectNodeData;
   splitData?: ParallelSplitNodeData;
   joinData?: ParallelJoinNodeData;
+  timerData?: TimerNodeData;
+  setVariableData?: SetVariableNodeData;
   status?: 'idle' | 'running' | 'success' | 'failed' | 'skipped';
 }
 
@@ -789,5 +819,100 @@ export interface UpsertAuthProviderPayload {
   defaultRole?: string;
   isEnabled?: boolean;
   expectedVersion?: number;
+}
+
+export interface MfaSetupResponse {
+  secret: string;
+  otpAuthUri: string;
+  issuer: string;
+  accountEmail: string;
+}
+
+export interface CurrentUserProfile {
+  userId: string;
+  name: string;
+  email: string;
+  role: Role;
+  group: string;
+  status: string;
+  avatarUrl: string;
+  isMfaEnabled: boolean;
+}
+
+export interface PackageWorkflowItem {
+  workflowKey: string;
+  name: string;
+  description?: string | null;
+  category: string;
+  versionNumber: number;
+  graphJson: string;
+  changelog?: string | null;
+  triggerConfigJson?: string | null;
+  cronExpression?: string | null;
+}
+
+export interface PackageSmartFormItem {
+  id: string;
+  name: string;
+  title: string;
+  description: string;
+  category: string;
+  linkedSmartObjectId?: string | null;
+  linkedWorkflowKey?: string | null;
+  versionNumber: number;
+  status: string;
+  fieldsJson: string;
+  rulesJson: string;
+}
+
+export interface PackageSmartObjectItem {
+  id: string;
+  name: string;
+  version: number;
+  displayName: string;
+  description: string;
+  category: string;
+  fieldsJson: string;
+  methodsJson: string;
+  sourceConnectionId?: string | null;
+  sourceEntityName?: string | null;
+  primaryKeyField?: string | null;
+}
+
+export interface PackageConnectionRef {
+  id: string;
+  name: string;
+  serviceType: string;
+  authMode: string;
+}
+
+export interface PackageManifestPayload {
+  schemaVersion: string;
+  exportedAtUtc: string;
+  exportedBy: string;
+  workflow: PackageWorkflowItem;
+  forms: PackageSmartFormItem[];
+  smartObjects: PackageSmartObjectItem[];
+  connections: PackageConnectionRef[];
+}
+
+export interface EnvironmentPackageManifest {
+  sha256: string;
+  payload: PackageManifestPayload;
+}
+
+export interface PackageImportReport {
+  dryRun: boolean;
+  applied: boolean;
+  workflowKey: string;
+  importedWorkflowVersionNumber?: number | null;
+  workflowsToCreate: string[];
+  workflowsToUpdate: string[];
+  formsToCreate: string[];
+  formsToUpdate: string[];
+  smartObjectsToCreate: string[];
+  smartObjectsToUpdate: string[];
+  missingConnections: PackageConnectionRef[];
+  createdConnectionPlaceholders: string[];
 }
 

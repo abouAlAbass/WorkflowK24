@@ -48,3 +48,5 @@ dotnet test backend/WorkflowEngine.sln --verbosity minimal
 npm run build
 npx vitest run
 ```
+## Clôture obligatoire de livraison
+Après le passage au vert de `dotnet test`, `npm run build` et `npx vitest run`, mets obligatoirement à jour `docs/PROJECT_MEMORY.md` (compteurs de tests, entités/endpoints ajoutés, statut `[DONE]` et entrée dans le Journal des Itérations) avant de rédiger le résumé final.

@@ -11,6 +11,10 @@ public class WorkflowDefinition
     public string? Description { get; private set; }
     public string Category { get; private set; } = "General";
     public string CreatedBy { get; private set; } = default!;
+    public string? TriggerConfigJson { get; private set; }
+    public string? WebhookSecretEncrypted { get; private set; }
+    public string? CronExpression { get; private set; }
+    public DateTime? LastCronTriggeredAt { get; private set; }
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
@@ -44,5 +48,24 @@ public class WorkflowDefinition
         _versions.Add(newVersion);
         UpdatedAt = DateTime.UtcNow;
         return newVersion;
+    }
+
+    public void UpdateTriggerConfig(string? triggerConfigJson, string? cronExpression)
+    {
+        TriggerConfigJson = string.IsNullOrWhiteSpace(triggerConfigJson) ? null : triggerConfigJson;
+        CronExpression = string.IsNullOrWhiteSpace(cronExpression) ? null : cronExpression.Trim();
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void SetWebhookSecretEncrypted(string? encryptedSecret)
+    {
+        WebhookSecretEncrypted = string.IsNullOrWhiteSpace(encryptedSecret) ? null : encryptedSecret;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void MarkCronTriggered(DateTime triggeredAtUtc)
+    {
+        LastCronTriggeredAt = DateTime.SpecifyKind(triggeredAtUtc, DateTimeKind.Utc);
+        UpdatedAt = DateTime.UtcNow;
     }
 }

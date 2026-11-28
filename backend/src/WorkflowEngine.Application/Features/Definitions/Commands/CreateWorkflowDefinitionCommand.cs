@@ -9,5 +9,9 @@ public record CreateWorkflowDefinitionCommand(
     string GraphJson,
     string CreatedBy,
     string? Description = null,
-    string Category = "General"
+    string Category = "General",
+    string? CronExpression = null,
+    string? TriggerConfigJson = null
 );
+
+public record RotateWebhookSecretCommand(string WorkflowKey);

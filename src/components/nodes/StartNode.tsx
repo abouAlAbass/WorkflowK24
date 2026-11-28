@@ -16,10 +16,25 @@ export const StartNode: React.FC<NodeProps> = memo(({ id, data, selected }) => {
   const getTriggerIcon = () => {
     switch (triggerType) {
       case 'form': return <FileText className="w-5 h-5 text-[#059669] dark:text-emerald-400" />;
-      case 'schedule': return <Clock className="w-5 h-5 text-[#059669] dark:text-emerald-400" />;
+      case 'schedule':
+      case 'cron':
+        return <Clock className="w-5 h-5 text-[#059669] dark:text-emerald-400" />;
       case 'webhook': return <Webhook className="w-5 h-5 text-[#059669] dark:text-emerald-400" />;
       case 'item_created': return <Database className="w-5 h-5 text-[#059669] dark:text-emerald-400" />;
+      case 'manual':
       default: return <Play className="w-5 h-5 text-[#059669] dark:text-emerald-400" />;
+    }
+  };
+
+  const getTriggerModeLabel = () => {
+    switch (triggerType) {
+      case 'manual': return 'Manuel';
+      case 'webhook': return 'Webhook HMAC';
+      case 'cron':
+      case 'schedule': return 'CRON';
+      case 'form': return 'Formulaire';
+      case 'item_created': return 'Record Event';
+      default: return String(triggerType).replace('_', ' ');
     }
   };
 
@@ -60,10 +75,28 @@ export const StartNode: React.FC<NodeProps> = memo(({ id, data, selected }) => {
       <div className="p-3.5 space-y-2.5 text-xs">
         <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-50/50 dark:bg-slate-800/60 border border-emerald-100 dark:border-emerald-900">
           <span className="text-[#475569] dark:text-slate-300 font-medium text-xs">Trigger Type:</span>
-          <span className="font-bold capitalize text-[#059669] dark:text-emerald-400 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800 shadow-2xs text-xs">
-            {triggerType.replace('_', ' ')}
+          <span className="font-bold text-[#059669] dark:text-emerald-400 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800 shadow-2xs text-xs">
+            {getTriggerModeLabel()}
           </span>
         </div>
+
+        {(triggerType === 'cron' || triggerType === 'schedule') && trigger?.cronExpression && (
+          <div className="flex items-center justify-between p-2 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900">
+            <span className="text-[#475569] dark:text-slate-300 font-medium text-xs">CRON:</span>
+            <span className="font-mono text-xs font-bold text-amber-800 dark:text-amber-300 truncate max-w-[160px]" title={trigger.cronExpression}>
+              {trigger.cronExpression}
+            </span>
+          </div>
+        )}
+
+        {triggerType === 'webhook' && (
+          <div className="flex items-center justify-between p-2 rounded-xl bg-cyan-50/60 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-900">
+            <span className="text-[#475569] dark:text-slate-300 font-medium text-xs">HMAC-SHA256:</span>
+            <span className="font-mono text-[11px] font-bold text-cyan-800 dark:text-cyan-300">
+              POST /api/webhooks
+            </span>
+          </div>
+        )}
 
         <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
           <span className="text-[#475569] dark:text-slate-300 font-medium text-xs">Event Name:</span>

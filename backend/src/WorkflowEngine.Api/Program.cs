@@ -39,6 +39,8 @@ builder.Host.UseWolverine(opts =>
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHostedService<TaskEscalationBackgroundService>();
+builder.Services.AddHostedService<TimerResumeBackgroundService>();
+builder.Services.AddHostedService<CronTriggerBackgroundService>();
 
 // 3. Authentication & JWT Bearer (Fail-Fast Secret Validation)
 builder.Services.AddMemoryCache();
@@ -227,6 +229,8 @@ app.MapUserEndpoints();
 app.MapAnalyticsEndpoints();
 app.MapSettingEndpoints();
 app.MapConnectionEndpoints();
+app.MapWebhookEndpoints();
+app.MapPackageEndpoints();
 
 // 6. Automatic EF Core Database Migration & Schema Initialization
 await app.Services.InitializeDatabaseAsync();

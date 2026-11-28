@@ -50,6 +50,13 @@ public class WorkflowInstanceConfiguration : IEntityTypeConfiguration<WorkflowIn
             .HasMaxLength(50)
             .IsRequired(false);
 
+        builder.Property(i => i.WakeUpAt)
+            .IsRequired(false);
+
+        builder.Property(i => i.WaitingNodeId)
+            .HasMaxLength(100)
+            .IsRequired(false);
+
         builder.Property(i => i.InitiatorId)
             .HasMaxLength(255)
             .IsRequired();
@@ -134,5 +141,8 @@ public class WorkflowInstanceConfiguration : IEntityTypeConfiguration<WorkflowIn
 
         builder.HasIndex(i => new { i.Status, i.CurrentNodeId })
             .HasDatabaseName("IX_WorkflowInstances_Status_CurrentNode");
+
+        builder.HasIndex(i => new { i.Status, i.WakeUpAt })
+            .HasDatabaseName("IX_WorkflowInstances_Status_WakeUpAt");
     }
 }

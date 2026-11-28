@@ -32,6 +32,7 @@ public class WorkflowInstanceRepository : IWorkflowInstanceRepository
             .Include(i => i.Tasks)
             .Include(i => i.Errors)
             .Include(i => i.AuditLogs)
+            .Include(i => i.Events)
             .Include(i => i.NodeExecutions)
             .Include(i => i.Tokens)
             .Include(i => i.JoinStates)
@@ -50,6 +51,18 @@ public class WorkflowInstanceRepository : IWorkflowInstanceRepository
         }
 
         return await query.OrderBy(i => i.StartedAt).ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<WorkflowInstance>> GetDueTimerInstancesAsync(DateTime utcNow, int batchSize = 50, CancellationToken ct = default)
+    {
+        return await _dbContext.WorkflowInstances
+            .Where(i => i.Status == WorkflowStatus.Waiting
+                        && i.WakeUpAt != null
+                        && i.WakeUpAt <= utcNow
+                        && i.WaitingNodeId != null)
+            .OrderBy(i => i.WakeUpAt)
+            .Take(Math.Clamp(batchSize, 1, 500))
+            .ToListAsync(ct);
     }
 
     public async Task<IReadOnlyList<WorkflowInstance>> GetAllAsync(WorkflowStatus? status = null, CancellationToken ct = default)
