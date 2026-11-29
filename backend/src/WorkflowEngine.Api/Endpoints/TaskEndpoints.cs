@@ -69,7 +69,7 @@ public static class TaskEndpoints
             var caller = ExtractCallerIdentity(principal);
 
             var tasks = await bus.InvokeAsync<IReadOnlyList<WorkflowTaskDto>>(
-                new GetTasksQuery(caller.CurrentUserId, caller.Roles, caller.Groups, parsedStatus), ct);
+                new GetTasksQuery(caller.CurrentUserId, caller.Roles, caller.Groups, parsedStatus, caller.Sub), ct);
 
             return Results.Ok(tasks);
         })
@@ -299,36 +299,69 @@ public static class TaskEndpoints
         group.MapGet("/assignee/{assigneeId}", async (
             string assigneeId,
             string? status,
+            ClaimsPrincipal principal,
             IMessageBus bus,
             CancellationToken ct) =>
         {
             TaskStatus? parsedStatus = ParseTaskStatus(status);
+            var caller = ExtractCallerIdentity(principal);
 
-            var tasks = await bus.InvokeAsync<IReadOnlyList<WorkflowTaskDto>>(
-                new GetTasksByAssigneeQuery(assigneeId, parsedStatus), ct);
+            try
+            {
+                var tasks = await bus.InvokeAsync<IReadOnlyList<WorkflowTaskDto>>(
+                    new GetTasksByAssigneeQuery(assigneeId, parsedStatus, caller.CurrentUserId, caller.Roles, caller.Groups, caller.Sub), ct);
 
-            return Results.Ok(tasks);
+                return Results.Ok(tasks);
+            }
+            catch (Exception ex)
+            {
+                return MapTaskException(ex, assigneeId);
+            }
         })
         .WithName("GetTasksByAssignee")
         .WithSummary("Retrieves all tasks assigned to a specific user or group.");
 
         group.MapGet("/instance/{instanceId}", async (
             string instanceId,
+            ClaimsPrincipal principal,
             IMessageBus bus,
             CancellationToken ct) =>
         {
-            var tasks = await bus.InvokeAsync<IReadOnlyList<WorkflowTaskDto>>(
-                new GetTasksByInstanceIdQuery(instanceId), ct);
+            var caller = ExtractCallerIdentity(principal);
 
-            return Results.Ok(tasks);
+            try
+            {
+                var tasks = await bus.InvokeAsync<IReadOnlyList<WorkflowTaskDto>>(
+                    new GetTasksByInstanceIdQuery(instanceId, caller.CurrentUserId, caller.Roles, caller.Groups, caller.Sub), ct);
+
+                return Results.Ok(tasks);
+            }
+            catch (Exception ex)
+            {
+                return MapTaskException(ex, instanceId);
+            }
         })
         .WithName("GetTasksByInstanceId")
         .WithSummary("Retrieves pending tasks for a specific workflow instance.");
 
-        group.MapGet("/{id}", async (string id, IMessageBus bus, CancellationToken ct) =>
+        group.MapGet("/{id}", async (
+            string id,
+            ClaimsPrincipal principal,
+            IMessageBus bus,
+            CancellationToken ct) =>
         {
-            var task = await bus.InvokeAsync<WorkflowTaskDto?>(new GetTaskByIdQuery(id), ct);
-            return task != null ? Results.Ok(task) : Results.NotFound();
+            var caller = ExtractCallerIdentity(principal);
+
+            try
+            {
+                var task = await bus.InvokeAsync<WorkflowTaskDto?>(
+                    new GetTaskByIdQuery(id, caller.CurrentUserId, caller.Roles, caller.Groups, caller.Sub), ct);
+                return task != null ? Results.Ok(task) : Results.NotFound();
+            }
+            catch (Exception ex)
+            {
+                return MapTaskException(ex, id);
+            }
         })
         .WithName("GetTaskById")
         .WithSummary("Retrieves details of an individual workflow task.");

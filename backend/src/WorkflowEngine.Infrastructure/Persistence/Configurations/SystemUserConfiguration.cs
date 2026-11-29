@@ -64,6 +64,10 @@ public class SystemUserConfiguration : IEntityTypeConfiguration<SystemUser>
             .HasDefaultValue(false)
             .IsRequired();
 
+        builder.Property(u => u.MustChangePassword)
+            .HasDefaultValue(false)
+            .IsRequired();
+
         builder.Property(u => u.AvatarUrl)
             .HasMaxLength(1000)
             .IsRequired(false);

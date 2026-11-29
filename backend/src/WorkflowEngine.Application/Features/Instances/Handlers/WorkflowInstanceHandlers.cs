@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WorkflowEngine.Application.Common.Exceptions;
 using WorkflowEngine.Application.Features.Instances.Commands;
 using WorkflowEngine.Application.Features.Instances.DTOs;
 using WorkflowEngine.Application.Features.Instances.Queries;
@@ -7,6 +8,7 @@ using WorkflowEngine.Domain.Entities;
 using WorkflowEngine.Domain.Enums;
 using TaskStatus = WorkflowEngine.Domain.Enums.TaskStatus;
 using WorkflowEngine.Domain.Repositories;
+using WorkflowEngine.Domain.Security;
 using WorkflowEngine.Domain.ValueObjects;
 
 namespace WorkflowEngine.Application.Features.Instances.Handlers;
@@ -67,13 +69,113 @@ public class WorkflowInstanceHandlers
     public async Task<IReadOnlyList<WorkflowInstanceDto>> Handle(GetWorkflowInstancesQuery query, CancellationToken ct)
     {
         var instances = await _instanceRepository.GetAllAsync(query.Status, ct);
+
+        if (query.CurrentUserId != null && !HasFullInstanceAccess(query.Roles))
+        {
+            instances = instances
+                .Where(i => CanAccessInstance(i, query.CurrentUserId, query.CurrentUserSub, query.Roles, query.Groups))
+                .ToList();
+        }
+
         return instances.Select(MapInstanceToDto).ToList();
     }
 
     public async Task<WorkflowInstanceDto?> Handle(GetWorkflowInstanceByIdQuery query, CancellationToken ct)
     {
         var instance = await _instanceRepository.GetByIdAsync(query.InstanceId, ct);
-        return instance != null ? MapInstanceToDto(instance) : null;
+        if (instance == null)
+        {
+            return null;
+        }
+
+        if (query.CurrentUserId != null &&
+            !CanAccessInstance(instance, query.CurrentUserId, query.CurrentUserSub, query.Roles, query.Groups))
+        {
+            throw new WorkflowForbiddenException(
+                $"User '{query.CurrentUserId}' is forbidden from accessing workflow instance '{instance.InstanceId}'.");
+        }
+
+        return MapInstanceToDto(instance);
+    }
+
+    internal static bool HasFullInstanceAccess(IReadOnlyList<string>? roles)
+    {
+        if (roles == null || roles.Count == 0)
+        {
+            return false;
+        }
+
+        return roles.Any(r =>
+            !string.IsNullOrWhiteSpace(r) &&
+            (string.Equals(r.Trim(), Roles.Administrator, StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(r.Trim(), Roles.BpmAdministrator, StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(r.Trim(), "Admin", StringComparison.OrdinalIgnoreCase) ||
+             Permissions.RoleHas(r.Trim(), Permissions.WorkflowsWrite)));
+    }
+
+    internal static bool CanAccessInstance(
+        WorkflowInstance instance,
+        string? currentUserId,
+        string? currentUserSub,
+        IReadOnlyList<string>? roles,
+        IReadOnlyList<string>? groups)
+    {
+        if (HasFullInstanceAccess(roles))
+        {
+            return true;
+        }
+
+        if (MatchesUser(instance.InitiatorId, currentUserId, currentUserSub))
+        {
+            return true;
+        }
+
+        if (instance.Tasks != null)
+        {
+            foreach (var task in instance.Tasks)
+            {
+                if (MatchesUser(task.OriginalAssigneeId, currentUserId, currentUserSub) ||
+                    MatchesUser(task.CompletedByUserId, currentUserId, currentUserSub) ||
+                    MatchesUser(task.CompletedBy, currentUserId, currentUserSub))
+                {
+                    return true;
+                }
+
+                if (task.AssigneeType == AssigneeType.User &&
+                    MatchesUser(task.AssigneeId, currentUserId, currentUserSub))
+                {
+                    return true;
+                }
+
+                if (task.AssigneeType == AssigneeType.Group &&
+                    ((groups?.Any(g => string.Equals(g, task.AssigneeId, StringComparison.OrdinalIgnoreCase)) ?? false) ||
+                     (roles?.Any(r => string.Equals(r, task.AssigneeId, StringComparison.OrdinalIgnoreCase)) ?? false)))
+                {
+                    return true;
+                }
+
+                if (task.AssigneeType == AssigneeType.Role &&
+                    (roles?.Any(r => string.Equals(r, task.AssigneeId, StringComparison.OrdinalIgnoreCase)) ?? false))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool MatchesUser(string? targetId, string? currentUserId, string? currentUserSub)
+    {
+        if (string.IsNullOrWhiteSpace(targetId))
+        {
+            return false;
+        }
+
+        return (!string.IsNullOrWhiteSpace(currentUserId) &&
+                string.Equals(targetId, currentUserId, StringComparison.OrdinalIgnoreCase)) ||
+               (!string.IsNullOrWhiteSpace(currentUserSub) &&
+                string.Equals(targetId, currentUserSub, StringComparison.OrdinalIgnoreCase));
     }
 
     private static WorkflowInstanceDto MapInstanceToDto(WorkflowInstance i)

@@ -20,7 +20,11 @@ public static class Permissions
         {
             [Roles.Administrator] = All.ToArray(),
             [Roles.BpmAdministrator] = new[] { UsersRead },
-            [Roles.Designer] = new[] { WorkflowsWrite, DesignsWrite }
+            [Roles.Designer] = new[] { WorkflowsWrite, DesignsWrite },
+            [Roles.WorkflowDesigner] = new[] { WorkflowsWrite, DesignsWrite },
+            [Roles.WorkflowDeveloper] = new[] { WorkflowsWrite, DesignsWrite },
+            [Roles.ProcessManager] = new[] { WorkflowsWrite },
+            [Roles.EndUser] = Array.Empty<string>()
         };
 
     public static IReadOnlyList<string> ForRole(string? role) =>

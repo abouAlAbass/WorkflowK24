@@ -13,7 +13,7 @@ public static class AnalyticsEndpoints
     {
         var group = app.MapGroup("/api/analytics")
             .WithTags("Analytics")
-            .RequireAuthorization();
+            .RequireAuthorization("WorkflowOperator");
 
         group.MapGet("/kpis", async (IMessageBus bus, CancellationToken ct) =>
         {

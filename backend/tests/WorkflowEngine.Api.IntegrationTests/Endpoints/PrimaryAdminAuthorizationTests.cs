@@ -29,11 +29,24 @@ public class PrimaryAdminAuthorizationTests : IClassFixture<TestWebApplicationFa
     }
 
     [Theory]
-    [InlineData("karim.khmissi@corp.internal")]   // Process Manager
-    [InlineData("k.khmissi@enterprise.internal")] // Workflow Designer
-    public async Task NonPrincipalUsers_CannotCreateOrDeleteWorkflows(string email)
+    [InlineData("End User")]
+    [InlineData("BPM Administrator")]
+    public async Task NonPrincipalUsers_CannotCreateOrDeleteWorkflows(string role)
     {
-        var client = await LoginAsync(email);
+        var admin = await LoginAsync("adel.sebti@corp.internal");
+        string email = $"no.wf.write.{Guid.NewGuid():N}"[..24] + "@enterprise.internal";
+        var created = await admin.PostAsJsonAsync("/api/users", new
+        {
+            name = $"Test {role}",
+            email,
+            role,
+            group = "General",
+            status = "Active",
+            password = "StrongPass123!"
+        });
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var client = await LoginAsync(email, "StrongPass123!");
 
         var create = await client.PostAsJsonAsync("/api/definitions", new { workflowKey = "x" });
         var delete = await client.DeleteAsync("/api/definitions/some-key");
@@ -102,11 +115,24 @@ public class PrimaryAdminAuthorizationTests : IClassFixture<TestWebApplicationFa
     }
 
     [Theory]
-    [InlineData("karim.khmissi@corp.internal")]   // Process Manager
-    [InlineData("k.khmissi@enterprise.internal")] // Workflow Designer
-    public async Task NonPrincipalUsers_CannotCreateDesignAssets(string email)
+    [InlineData("Process Manager")]
+    [InlineData("End User")]
+    public async Task NonPrincipalUsers_CannotCreateDesignAssets(string role)
     {
-        var client = await LoginAsync(email);
+        var admin = await LoginAsync("adel.sebti@corp.internal");
+        string email = $"no.design.{Guid.NewGuid():N}"[..24] + "@enterprise.internal";
+        var created = await admin.PostAsJsonAsync("/api/users", new
+        {
+            name = $"Test {role}",
+            email,
+            role,
+            group = "General",
+            status = "Active",
+            password = "StrongPass123!"
+        });
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var client = await LoginAsync(email, "StrongPass123!");
 
         var formRes = await client.PostAsJsonAsync("/api/smartforms", new { name = "BlockedForm" });
         var soRes = await client.PostAsJsonAsync("/api/smartobjects", new { name = "BlockedSo" });
