@@ -1,6 +1,7 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -174,6 +175,14 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 
+// Reverse Proxy Support (Dokploy / Traefik / Nginx)
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // 5. CORS for Frontend
 builder.Services.AddCors(options =>
 {
@@ -190,6 +199,9 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Process X-Forwarded-For / X-Forwarded-Proto from reverse proxies (Dokploy / Traefik)
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())
@@ -211,7 +223,22 @@ app.Use(async (context, next) =>
     context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
     if (!context.Request.Path.StartsWithSegments("/scalar"))
     {
-        context.Response.Headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; base-uri 'self'";
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/health"))
+        {
+            context.Response.Headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'; base-uri 'self'";
+        }
+        else
+        {
+            context.Response.Headers["Content-Security-Policy"] =
+                "default-src 'self'; " +
+                "script-src 'self'; " +
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+                "font-src 'self' https://fonts.gstatic.com data:; " +
+                "img-src 'self' data: blob:; " +
+                "connect-src 'self'; " +
+                "frame-ancestors 'none'; " +
+                "base-uri 'self'";
+        }
     }
 
     await next();
@@ -219,6 +246,16 @@ app.Use(async (context, next) =>
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+// Serve compiled React SPA static files when bundled in wwwroot (unified single-container deployment)
+var webRootPath = app.Environment.WebRootPath
+    ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+var hasSpaBundle = File.Exists(Path.Combine(webRootPath, "index.html"));
+if (hasSpaBundle)
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
 
 app.UseCors("AllowFrontend");
 app.UseRateLimiter();
@@ -250,6 +287,21 @@ app.MapSettingEndpoints();
 app.MapConnectionEndpoints();
 app.MapWebhookEndpoints();
 app.MapPackageEndpoints();
+
+if (hasSpaBundle)
+{
+    app.MapFallback("{*path:nonfile}", async context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        context.Response.ContentType = "text/html; charset=utf-8";
+        await context.Response.SendFileAsync(Path.Combine(webRootPath, "index.html"));
+    });
+}
 
 // 6. Automatic EF Core Database Migration & Schema Initialization
 await app.Services.InitializeDatabaseAsync(isDevelopmentOrTesting: isDevelopmentOrTesting);
