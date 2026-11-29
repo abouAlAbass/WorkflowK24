@@ -2,7 +2,13 @@
 .github
 node_modules
 dist
-backend
+backend/**/bin/
+backend/**/obj/
+backend/**/TestResults/
+backend/tests/
+backend/**/*.user
+backend/**/*.suo
+backend/.vs/
 docs
 *.log
 .env
