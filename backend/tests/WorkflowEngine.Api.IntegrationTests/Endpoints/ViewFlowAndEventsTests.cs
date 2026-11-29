@@ -115,7 +115,8 @@ public class ViewFlowAndEventsTests : IClassFixture<TestWebApplicationFactory>
 
     private async Task<string> CreateAndStartInstanceAsync(
         HttpClient client,
-        Dictionary<string, object>? triggerVariables = null)
+        Dictionary<string, object>? triggerVariables = null,
+        string initiatorId = "adel.sebti@corp.internal")
     {
         string wfKey = $"vf-wf-{Guid.NewGuid():N}"[..20];
         string graphJson = BuildGraphJson(wfKey, "adel.sebti@corp.internal");
@@ -133,7 +134,7 @@ public class ViewFlowAndEventsTests : IClassFixture<TestWebApplicationFactory>
         var startRes = await client.PostAsJsonAsync("/api/instances/start", new
         {
             workflowKey = wfKey,
-            initiatorId = "adel.sebti@corp.internal",
+            initiatorId,
             triggerVariables
         });
         startRes.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -198,6 +199,7 @@ public class ViewFlowAndEventsTests : IClassFixture<TestWebApplicationFactory>
     public async Task GetInstanceFlow_MasksSensitiveVariablesForStandardUser_AndRevealsForAdmin()
     {
         var adminClient = await CreateAuthenticatedClientAsync("adel.sebti@corp.internal");
+        string standardEmail = await EnsureStandardUserAsync("vf.standard@corp.internal");
         string instanceId = await CreateAndStartInstanceAsync(adminClient, new Dictionary<string, object>
         {
             ["department"] = "Engineering",
@@ -206,10 +208,9 @@ public class ViewFlowAndEventsTests : IClassFixture<TestWebApplicationFactory>
             ["apiToken"] = "tok_live_998877",
             ["userPassword"] = "Sup3rS3cret!",
             ["customSecretCode"] = "ALPHA-999"
-        });
+        }, initiatorId: standardEmail);
 
-        // 1. Standard user (End User) -> sensitive variables MUST be masked as "***"
-        string standardEmail = await EnsureStandardUserAsync("vf.standard@corp.internal");
+        // 1. Standard user (End User who initiated the instance) -> sensitive variables MUST be masked as "***"
         var standardClient = await CreateAuthenticatedClientAsync(standardEmail);
 
         var stdFlowRes = await standardClient.GetAsync($"/api/instances/{instanceId}/flow");
@@ -242,7 +243,8 @@ public class ViewFlowAndEventsTests : IClassFixture<TestWebApplicationFactory>
     public async Task GetInstanceEvents_SupportsCursorPaginationWithAfterSeqAndLimit()
     {
         var adminClient = await CreateAuthenticatedClientAsync("adel.sebti@corp.internal");
-        string instanceId = await CreateAndStartInstanceAsync(adminClient);
+        string standardEmail = await EnsureStandardUserAsync("vf.events.std@corp.internal");
+        string instanceId = await CreateAndStartInstanceAsync(adminClient, initiatorId: standardEmail);
 
         // Seed 5 ordered events (including one with a sensitive field in PayloadJson)
         using (var scope = _factory.Services.CreateScope())
@@ -275,8 +277,7 @@ public class ViewFlowAndEventsTests : IClassFixture<TestWebApplicationFactory>
         page1.HasMore.Should().BeTrue();
         page1.NextSeq.Should().Be(2);
 
-        // Page 2 as Standard User: afterSeq=2, limit=2 -> Seq 3, 4 (hasMore=true, sensitive payload masked)
-        string standardEmail = await EnsureStandardUserAsync("vf.events.std@corp.internal");
+        // Page 2 as Standard User (instance initiator): afterSeq=2, limit=2 -> Seq 3, 4 (hasMore=true, sensitive payload masked)
         var stdClient = await CreateAuthenticatedClientAsync(standardEmail);
 
         var page2Res = await stdClient.GetAsync($"/api/instances/{instanceId}/events?afterSeq=2&limit=2");

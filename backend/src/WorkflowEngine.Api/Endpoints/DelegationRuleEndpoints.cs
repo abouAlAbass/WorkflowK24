@@ -6,6 +6,7 @@ using Wolverine;
 using WorkflowEngine.Application.Features.Tasks.Commands;
 using WorkflowEngine.Application.Features.Tasks.DTOs;
 using WorkflowEngine.Application.Features.Tasks.Queries;
+using WorkflowEngine.Domain.Security;
 
 namespace WorkflowEngine.Api.Endpoints;
 
@@ -47,8 +48,17 @@ public static class DelegationRuleEndpoints
             CancellationToken ct) =>
         {
             var caller = TaskEndpoints.ExtractCallerIdentity(principal);
+            bool isAdmin = caller.Roles.Any(r =>
+                string.Equals(r, Roles.Administrator, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(r, Roles.BpmAdministrator, StringComparison.OrdinalIgnoreCase));
+
+            // Non-admin callers cannot specify another DelegatorId; always enforce the authenticated caller.
+            string effectiveDelegatorId = isAdmin && !string.IsNullOrWhiteSpace(request.DelegatorId)
+                ? request.DelegatorId.Trim()
+                : caller.CurrentUserId;
+
             var command = new CreateDelegationRuleCommand(
-                DelegatorId: string.IsNullOrWhiteSpace(request.DelegatorId) ? caller.CurrentUserId : request.DelegatorId,
+                DelegatorId: effectiveDelegatorId,
                 DelegateId: request.DelegateId,
                 Scope: request.Scope,
                 ValidFrom: request.ValidFrom,

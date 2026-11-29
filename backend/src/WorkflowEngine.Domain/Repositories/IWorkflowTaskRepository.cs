@@ -17,7 +17,9 @@ public interface IWorkflowTaskRepository
         bool isAdmin,
         TaskStatus? status = null,
         CancellationToken ct = default,
-        IReadOnlyList<string>? userRoles = null);
+        IReadOnlyList<string>? userRoles = null,
+        IReadOnlyList<string>? delegatedFromUserIds = null,
+        string? currentUserSub = null);
     Task<IReadOnlyList<WorkflowTask>> GetByAssigneeAsync(string assigneeId, TaskStatus? status = null, CancellationToken ct = default);
     Task<IReadOnlyList<WorkflowTask>> GetPendingTasksForInstanceAsync(string instanceId, CancellationToken ct = default);
     Task<IReadOnlyList<TaskAssignment>> GetAssignmentsAsync(string taskId, CancellationToken ct = default);

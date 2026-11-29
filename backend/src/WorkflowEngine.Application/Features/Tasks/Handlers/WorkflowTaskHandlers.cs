@@ -9,6 +9,7 @@ using WorkflowEngine.Domain.Entities;
 using WorkflowEngine.Domain.Enums;
 using TaskStatus = WorkflowEngine.Domain.Enums.TaskStatus;
 using WorkflowEngine.Domain.Repositories;
+using WorkflowEngine.Domain.Security;
 using WorkflowEngine.Domain.ValueObjects;
 
 namespace WorkflowEngine.Application.Features.Tasks.Handlers;
@@ -674,11 +675,15 @@ public class WorkflowTaskHandlers
             throw new KeyNotFoundException($"Workflow task '{query.TaskId}' not found.");
         }
 
-        // Allow current assignee, original assignee, group/role member, or admin to inspect history
-        bool isOriginalAssignee = MatchesUser(task.OriginalAssigneeId, query.CurrentUserId, query.CurrentUserSub);
-        if (!isOriginalAssignee)
+        // Allow privileged roles, current assignee, original assignee, active delegate, group/role member, or instance initiator
+        if (!HasFullReadAccess(query.CurrentUserRoles))
         {
-            EnsureCallerAuthorized(task, query.CurrentUserId, query.CurrentUserSub, query.CurrentUserRoles, query.CurrentUserGroups);
+            var delegatorIds = await GetActiveDelegatorIdsForDelegateAsync(query.CurrentUserId, query.CurrentUserSub, ct);
+            if (!CanReadTask(task, query.CurrentUserId, query.CurrentUserSub, query.CurrentUserRoles, query.CurrentUserGroups, delegatorIds))
+            {
+                throw new TaskForbiddenException(
+                    $"User '{query.CurrentUserId}' is forbidden from viewing assignments for task '{task.TaskId}'.");
+            }
         }
 
         var assignments = await _taskRepository.GetAssignmentsAsync(query.TaskId, ct);
@@ -784,20 +789,41 @@ public class WorkflowTaskHandlers
 
     public async Task<IReadOnlyList<WorkflowTaskDto>> Handle(GetTasksQuery query, CancellationToken ct)
     {
-        bool isAdmin = IsAdmin(query.CurrentUserRoles);
+        bool hasFullAccess = HasFullReadAccess(query.CurrentUserRoles);
+        IReadOnlyList<string>? delegatorIds = hasFullAccess
+            ? null
+            : await GetActiveDelegatorIdsForDelegateAsync(query.CurrentUserId, query.CurrentUserSub, ct);
+
         var tasks = await _taskRepository.GetAccessibleTasksAsync(
             query.CurrentUserId,
             query.CurrentUserGroups ?? Array.Empty<string>(),
-            isAdmin,
+            hasFullAccess,
             query.Status,
             ct,
-            query.CurrentUserRoles);
+            query.CurrentUserRoles,
+            delegatorIds,
+            query.CurrentUserSub);
 
         return tasks.Select(MapToDto).ToList();
     }
 
     public async Task<IReadOnlyList<WorkflowTaskDto>> Handle(GetTasksByAssigneeQuery query, CancellationToken ct)
     {
+        if (query.CurrentUserId != null && !HasFullReadAccess(query.CurrentUserRoles))
+        {
+            var delegatorIds = await GetActiveDelegatorIdsForDelegateAsync(query.CurrentUserId, query.CurrentUserSub, ct);
+            bool isSelf = MatchesUser(query.AssigneeId, query.CurrentUserId, query.CurrentUserSub);
+            bool isOwnGroup = query.CurrentUserGroups?.Any(g =>
+                string.Equals(g, query.AssigneeId, StringComparison.OrdinalIgnoreCase)) ?? false;
+            bool isActiveDelegate = delegatorIds.Contains(query.AssigneeId, StringComparer.OrdinalIgnoreCase);
+
+            if (!isSelf && !isOwnGroup && !isActiveDelegate)
+            {
+                throw new TaskForbiddenException(
+                    $"User '{query.CurrentUserId}' is forbidden from viewing tasks assigned to '{query.AssigneeId}'.");
+            }
+        }
+
         var tasks = await _taskRepository.GetByAssigneeAsync(query.AssigneeId, query.Status, ct);
         return tasks.Select(MapToDto).ToList();
     }
@@ -805,13 +831,49 @@ public class WorkflowTaskHandlers
     public async Task<IReadOnlyList<WorkflowTaskDto>> Handle(GetTasksByInstanceIdQuery query, CancellationToken ct)
     {
         var tasks = await _taskRepository.GetPendingTasksForInstanceAsync(query.InstanceId, ct);
+
+        if (query.CurrentUserId != null && !HasFullReadAccess(query.CurrentUserRoles))
+        {
+            var instance = tasks.FirstOrDefault()?.Instance
+                ?? await _instanceRepository.GetByIdAsync(query.InstanceId, ct);
+            bool isInitiator = MatchesUser(instance?.InitiatorId, query.CurrentUserId, query.CurrentUserSub);
+
+            if (!isInitiator)
+            {
+                var delegatorIds = await GetActiveDelegatorIdsForDelegateAsync(query.CurrentUserId, query.CurrentUserSub, ct);
+                bool canReadAnyTask = tasks.Any(t =>
+                    CanReadTask(t, query.CurrentUserId, query.CurrentUserSub, query.CurrentUserRoles, query.CurrentUserGroups, delegatorIds));
+
+                if (!canReadAnyTask)
+                {
+                    throw new TaskForbiddenException(
+                        $"User '{query.CurrentUserId}' is forbidden from viewing tasks for workflow instance '{query.InstanceId}'.");
+                }
+            }
+        }
+
         return tasks.Select(MapToDto).ToList();
     }
 
     public async Task<WorkflowTaskDto?> Handle(GetTaskByIdQuery query, CancellationToken ct)
     {
         var task = await _taskRepository.GetByIdAsync(query.TaskId, ct);
-        return task != null ? MapToDto(task) : null;
+        if (task == null)
+        {
+            return null;
+        }
+
+        if (query.CurrentUserId != null && !HasFullReadAccess(query.CurrentUserRoles))
+        {
+            var delegatorIds = await GetActiveDelegatorIdsForDelegateAsync(query.CurrentUserId, query.CurrentUserSub, ct);
+            if (!CanReadTask(task, query.CurrentUserId, query.CurrentUserSub, query.CurrentUserRoles, query.CurrentUserGroups, delegatorIds))
+            {
+                throw new TaskForbiddenException(
+                    $"User '{query.CurrentUserId}' is forbidden from viewing task '{task.TaskId}'.");
+            }
+        }
+
+        return MapToDto(task);
     }
 
     private async Task<int> ResolveRequiredVotesAsync(WorkflowTask task, CancellationToken ct)
@@ -949,6 +1011,95 @@ public class WorkflowTaskHandlers
     private static bool IsAdmin(IReadOnlyList<string>? roles)
     {
         return roles != null && roles.Any(r => !string.IsNullOrWhiteSpace(r) && AdminRoleNames.Contains(r.Trim()));
+    }
+
+    private static bool HasFullReadAccess(IReadOnlyList<string>? roles)
+    {
+        if (roles == null || roles.Count == 0)
+        {
+            return false;
+        }
+
+        return IsAdmin(roles) || roles.Any(r =>
+            !string.IsNullOrWhiteSpace(r) && Permissions.RoleHas(r.Trim(), Permissions.WorkflowsWrite));
+    }
+
+    private async Task<IReadOnlyList<string>> GetActiveDelegatorIdsForDelegateAsync(
+        string? currentUserId,
+        string? currentUserSub,
+        CancellationToken ct)
+    {
+        if (_delegationRuleRepository == null ||
+            (string.IsNullOrWhiteSpace(currentUserId) && string.IsNullOrWhiteSpace(currentUserSub)))
+        {
+            return Array.Empty<string>();
+        }
+
+        var utcNow = DateTime.UtcNow;
+        var activeRules = await _delegationRuleRepository.GetActiveRulesAsync(ct);
+        return activeRules
+            .Where(r => r.Active && utcNow >= r.ValidFrom && utcNow <= r.ValidTo && MatchesUser(r.DelegateId, currentUserId, currentUserSub))
+            .Select(r => r.DelegatorId)
+            .Where(d => !string.IsNullOrWhiteSpace(d))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private static bool CanReadTask(
+        WorkflowTask task,
+        string? currentUserId,
+        string? currentUserSub,
+        IReadOnlyList<string>? currentUserRoles,
+        IReadOnlyList<string>? currentUserGroups,
+        IReadOnlyList<string> activeDelegatorIds)
+    {
+        if (HasFullReadAccess(currentUserRoles))
+        {
+            return true;
+        }
+
+        if (MatchesUser(task.OriginalAssigneeId, currentUserId, currentUserSub))
+        {
+            return true;
+        }
+
+        if (MatchesUser(task.Instance?.InitiatorId, currentUserId, currentUserSub))
+        {
+            return true;
+        }
+
+        if (task.AssigneeType == AssigneeType.User)
+        {
+            if (MatchesUser(task.AssigneeId, currentUserId, currentUserSub) ||
+                activeDelegatorIds.Contains(task.AssigneeId, StringComparer.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        else if (task.AssigneeType == AssigneeType.Group)
+        {
+            bool inAssignedGroup = (currentUserGroups?.Any(g =>
+                    string.Equals(g, task.AssigneeId, StringComparison.OrdinalIgnoreCase)) ?? false) ||
+                (currentUserRoles?.Any(r =>
+                    string.Equals(r, task.AssigneeId, StringComparison.OrdinalIgnoreCase)) ?? false);
+
+            if (inAssignedGroup)
+            {
+                return true;
+            }
+        }
+        else if (task.AssigneeType == AssigneeType.Role)
+        {
+            bool hasAssignedRole = currentUserRoles?.Any(r =>
+                string.Equals(r, task.AssigneeId, StringComparison.OrdinalIgnoreCase)) ?? false;
+
+            if (hasAssignedRole)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static DelegationRuleDto MapRuleToDto(DelegationRule r) => new(

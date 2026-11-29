@@ -19,6 +19,7 @@ public class SystemUser
     public DateTime? LockoutEnd { get; private set; }
     public string? EncryptedTotpSecret { get; private set; }
     public bool IsMfaEnabled { get; private set; }
+    public bool MustChangePassword { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
@@ -32,7 +33,8 @@ public class SystemUser
         string group = "General",
         string status = "Active",
         string? avatarUrl = null,
-        string? passwordHash = null)
+        string? passwordHash = null,
+        bool mustChangePassword = false)
     {
         Id = !string.IsNullOrWhiteSpace(id) ? id : $"usr-{Guid.NewGuid():N}";
         Name = !string.IsNullOrWhiteSpace(name) ? name : throw new ArgumentException("Name is required", nameof(name));
@@ -42,6 +44,7 @@ public class SystemUser
         Status = !string.IsNullOrWhiteSpace(status) ? status : "Active";
         AvatarUrl = avatarUrl ?? "/avatars/user-2.svg";
         PasswordHash = passwordHash ?? string.Empty;
+        MustChangePassword = mustChangePassword;
         CreatedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
     }
@@ -51,6 +54,7 @@ public class SystemUser
         PasswordHash = PasswordHasher.HashPassword(plainTextPassword);
         FailedLoginCount = 0;
         LockoutEnd = null;
+        MustChangePassword = false;
         UpdatedAt = DateTime.UtcNow;
     }
 

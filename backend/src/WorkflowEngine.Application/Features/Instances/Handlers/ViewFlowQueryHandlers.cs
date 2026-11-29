@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WorkflowEngine.Application.Common.Exceptions;
 using WorkflowEngine.Application.Common.Security;
 using WorkflowEngine.Application.Features.Instances.DTOs;
 using WorkflowEngine.Application.Features.Instances.Queries;
@@ -42,6 +43,13 @@ public class ViewFlowQueryHandlers
         if (instance == null)
         {
             return null;
+        }
+
+        if (query.CurrentUserId != null &&
+            !WorkflowInstanceHandlers.CanAccessInstance(instance, query.CurrentUserId, query.CurrentUserSub, query.Roles, query.Groups))
+        {
+            throw new WorkflowForbiddenException(
+                $"User '{query.CurrentUserId}' is forbidden from viewing flow for workflow instance '{instance.InstanceId}'.");
         }
 
         var nodeExecutions = await _nodeExecutionRepository.GetByInstanceIdAsync(instance.InstanceId, ct);
@@ -137,6 +145,13 @@ public class ViewFlowQueryHandlers
         if (instance == null)
         {
             return null;
+        }
+
+        if (query.CurrentUserId != null &&
+            !WorkflowInstanceHandlers.CanAccessInstance(instance, query.CurrentUserId, query.CurrentUserSub, query.Roles, query.Groups))
+        {
+            throw new WorkflowForbiddenException(
+                $"User '{query.CurrentUserId}' is forbidden from viewing events for workflow instance '{instance.InstanceId}'.");
         }
 
         int afterSeq = Math.Max(0, query.AfterSeq);

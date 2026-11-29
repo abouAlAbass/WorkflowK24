@@ -14,11 +14,14 @@ namespace WorkflowEngine.Infrastructure.Persistence;
 public static class DatabaseInitializer
 {
     public const string DefaultSeedPassword = "Password123!";
-    public const string PrimaryAdminRole = "Administrator";
+    public const string PrimaryAdminRole = Roles.Administrator;
     public const string DefaultPrimaryAdminEmail = "admin@tamam.local";
     public const string DefaultPrimaryAdminPassword = "Admin@Tamam2026!";
+    public const string InitialAdminPasswordEnvVar = "TAMAM_INITIAL_ADMIN_PASSWORD";
 
-    public static async Task InitializeDatabaseAsync(this IServiceProvider serviceProvider)
+    public static async Task InitializeDatabaseAsync(
+        this IServiceProvider serviceProvider,
+        bool isDevelopmentOrTesting = true)
     {
         using var scope = serviceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
@@ -49,8 +52,16 @@ public static class DatabaseInitializer
                 }
 
                 var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-                await SeedDefaultUsersAsync(context, logger);
-                await SeedPrimaryAdminAsync(context, configuration, logger);
+                if (isDevelopmentOrTesting)
+                {
+                    await SeedDefaultUsersAsync(context, logger);
+                    await SeedPrimaryAdminAsync(context, configuration, logger);
+                }
+                else
+                {
+                    await SeedProductionInitialAdminAsync(context, configuration, logger);
+                }
+
                 await SeedDefaultSettingsAsync(context, logger);
                 await SeedDefaultSmartFormsAsync(context, logger);
             }
@@ -146,6 +157,51 @@ public static class DatabaseInitializer
         }
 
         await context.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Production bootstrap: never creates demo accounts. When SystemUsers is empty, creates only
+    /// the initial Administrator account using TAMAM_INITIAL_ADMIN_PASSWORD with MustChangePassword = true.
+    /// Fails fast with InvalidOperationException if the secret is missing or matches the insecure default.
+    /// </summary>
+    private static async Task SeedProductionInitialAdminAsync(
+        WorkflowEngineDbContext context,
+        IConfiguration configuration,
+        ILogger logger)
+    {
+        if (await context.SystemUsers.AnyAsync())
+        {
+            return;
+        }
+
+        string? initialPassword = configuration[InitialAdminPasswordEnvVar]
+            ?? Environment.GetEnvironmentVariable(InitialAdminPasswordEnvVar);
+
+        if (string.IsNullOrWhiteSpace(initialPassword) ||
+            string.Equals(initialPassword.Trim(), DefaultPrimaryAdminPassword, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Production startup refused: SystemUsers table is empty and '{InitialAdminPasswordEnvVar}' is not configured or uses the default insecure password. " +
+                $"Set a strong '{InitialAdminPasswordEnvVar}' environment variable before starting in Production.");
+        }
+
+        string email = (configuration["Seed:PrimaryAdmin:Email"] ?? DefaultPrimaryAdminEmail).Trim().ToLowerInvariant();
+        string name = configuration["Seed:PrimaryAdmin:Name"] ?? "Principal Administrator";
+
+        var primaryAdmin = new SystemUser(
+            "usr-primary-admin",
+            name,
+            email,
+            PrimaryAdminRole,
+            "Administration",
+            "Active",
+            "/avatars/user-1.svg",
+            PasswordHasher.HashPassword(initialPassword),
+            mustChangePassword: true);
+
+        context.SystemUsers.Add(primaryAdmin);
+        await context.SaveChangesAsync();
+        logger.LogWarning("Created initial production Administrator '{Email}' with MustChangePassword=true.", email);
     }
 
     private static async Task SeedDefaultSettingsAsync(WorkflowEngineDbContext context, ILogger logger)

@@ -55,7 +55,9 @@ public class WorkflowTaskRepository : IWorkflowTaskRepository
         bool isAdmin,
         TaskStatus? status = null,
         CancellationToken ct = default,
-        IReadOnlyList<string>? userRoles = null)
+        IReadOnlyList<string>? userRoles = null,
+        IReadOnlyList<string>? delegatedFromUserIds = null,
+        string? currentUserSub = null)
     {
         var query = _dbContext.WorkflowTasks
             .Include(t => t.Instance)
@@ -66,7 +68,27 @@ public class WorkflowTaskRepository : IWorkflowTaskRepository
 
         if (!isAdmin)
         {
-            string normalizedUser = (currentUserId ?? string.Empty).Trim().ToLower();
+            var normalizedUsers = new List<string>();
+            if (!string.IsNullOrWhiteSpace(currentUserId))
+            {
+                normalizedUsers.Add(currentUserId.Trim().ToLower());
+            }
+            if (!string.IsNullOrWhiteSpace(currentUserSub))
+            {
+                normalizedUsers.Add(currentUserSub.Trim().ToLower());
+            }
+            if (delegatedFromUserIds != null)
+            {
+                foreach (var delegator in delegatedFromUserIds)
+                {
+                    if (!string.IsNullOrWhiteSpace(delegator))
+                    {
+                        normalizedUsers.Add(delegator.Trim().ToLower());
+                    }
+                }
+            }
+
+            var distinctUsers = normalizedUsers.Distinct().ToList();
             var normalizedGroups = (userGroups ?? Array.Empty<string>())
                 .Where(g => !string.IsNullOrWhiteSpace(g))
                 .Select(g => g.Trim().ToLower())
@@ -77,10 +99,10 @@ public class WorkflowTaskRepository : IWorkflowTaskRepository
                 .ToList();
 
             query = query.Where(t =>
-                (t.AssigneeType == AssigneeType.User && t.AssigneeId.ToLower() == normalizedUser) ||
+                (t.AssigneeType == AssigneeType.User && distinctUsers.Contains(t.AssigneeId.ToLower())) ||
                 (t.AssigneeType == AssigneeType.Group && normalizedGroups.Contains(t.AssigneeId.ToLower())) ||
                 (t.AssigneeType == AssigneeType.Role && normalizedRoles.Contains(t.AssigneeId.ToLower())) ||
-                t.OriginalAssigneeId.ToLower() == normalizedUser);
+                distinctUsers.Contains(t.OriginalAssigneeId.ToLower()));
         }
 
         if (status.HasValue)

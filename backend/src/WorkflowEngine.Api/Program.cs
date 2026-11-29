@@ -15,6 +15,7 @@ using WorkflowEngine.Application.Features.Diagnostics.Handlers;
 using WorkflowEngine.Application.Features.Instances.Handlers;
 using WorkflowEngine.Application.Features.SmartForms.Handlers;
 using WorkflowEngine.Application.Features.Tasks.Handlers;
+using WorkflowEngine.Domain.Security;
 using WorkflowEngine.Infrastructure;
 using WorkflowEngine.Infrastructure.Persistence;
 
@@ -54,11 +55,21 @@ builder.Services.AddSingleton<IOidcDiscoveryCache, OidcDiscoveryCache>();
 builder.Services.AddSingleton<IOidcFlowStateStore, OidcFlowStateStore>();
 builder.Services.AddScoped<IOidcAuthenticationService, OidcAuthenticationService>();
 
+const string DefaultAppsettingsJwtSecretKey = "WorkflowEngine_SuperSecretSecurityKey_AtLeast32BytesLong!";
+bool isDevelopmentOrTesting = builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing");
+
 var secretKey = builder.Configuration["Jwt:SecretKey"];
 if (string.IsNullOrWhiteSpace(secretKey) || Encoding.UTF8.GetByteCount(secretKey) < 32)
 {
     throw new InvalidOperationException(
         "JWT secret key is not configured or is shorter than 32 bytes. Set 'Jwt:SecretKey' in configuration or environment variables.");
+}
+
+if (!isDevelopmentOrTesting &&
+    string.Equals(secretKey.Trim(), DefaultAppsettingsJwtSecretKey, StringComparison.Ordinal))
+{
+    throw new InvalidOperationException(
+        "Refusing to start in non-development environment with the default 'Jwt:SecretKey' from appsettings.json. Configure a unique secret (>= 32 bytes) via environment variables or secret manager.");
 }
 
 var issuer = builder.Configuration["Jwt:Issuer"] ?? "WorkflowEngine.Api";
@@ -109,7 +120,7 @@ builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationH
 builder.Services.AddAuthorization(options =>
 {
     // One policy per permission (roles are mapped to permissions in Domain/Security/Permissions.cs).
-    foreach (var permission in WorkflowEngine.Domain.Security.Permissions.All)
+    foreach (var permission in Permissions.All)
     {
         options.AddPolicy(permission, policy =>
             policy.RequireAuthenticatedUser().AddRequirements(new PermissionRequirement(permission)));
@@ -117,7 +128,15 @@ builder.Services.AddAuthorization(options =>
 
     options.AddPolicy("AdminOnly", policy =>
         policy.RequireAuthenticatedUser()
-              .RequireRole("Administrator", "BPM Administrator"));
+              .RequireRole(Roles.Administrator, Roles.BpmAdministrator));
+
+    options.AddPolicy("WorkflowOperator", policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireAssertion(context =>
+                  context.User.IsInRole(Roles.Administrator) ||
+                  context.User.IsInRole(Roles.BpmAdministrator) ||
+                  context.User.FindAll(System.Security.Claims.ClaimTypes.Role)
+                      .Any(c => Permissions.RoleHas(c.Value, Permissions.WorkflowsWrite))));
 });
 
 // 4. Rate Limiting (Brute-Force & API Abuse Protection)
@@ -233,7 +252,7 @@ app.MapWebhookEndpoints();
 app.MapPackageEndpoints();
 
 // 6. Automatic EF Core Database Migration & Schema Initialization
-await app.Services.InitializeDatabaseAsync();
+await app.Services.InitializeDatabaseAsync(isDevelopmentOrTesting: isDevelopmentOrTesting);
 
 app.Run();
 

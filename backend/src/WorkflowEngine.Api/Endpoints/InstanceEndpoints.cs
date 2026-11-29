@@ -47,7 +47,11 @@ public static class InstanceEndpoints
         .WithName("StartWorkflowInstance")
         .WithSummary("Instantiates a new workflow execution instance for an active template.");
 
-        group.MapGet("/", async (string? status, IMessageBus bus, CancellationToken ct) =>
+        group.MapGet("/", async (
+            string? status,
+            ClaimsPrincipal principal,
+            IMessageBus bus,
+            CancellationToken ct) =>
         {
             WorkflowStatus? parsedStatus = null;
             if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<WorkflowStatus>(status, true, out var s))
@@ -55,8 +59,9 @@ public static class InstanceEndpoints
                 parsedStatus = s;
             }
 
+            var caller = ExtractCallerIdentity(principal);
             var instances = await bus.InvokeAsync<IReadOnlyList<WorkflowInstanceDto>>(
-                new GetWorkflowInstancesQuery(parsedStatus), ct);
+                new GetWorkflowInstancesQuery(parsedStatus, caller.CurrentUserId, caller.Sub, caller.Roles, caller.Groups), ct);
 
             return Results.Ok(instances);
         })
@@ -70,15 +75,28 @@ public static class InstanceEndpoints
 
             return Results.Ok(bottlenecks);
         })
+        .RequireAuthorization("WorkflowOperator")
         .WithName("GetActiveBottlenecks")
         .WithSummary("Queries active workflow instances blocked at approval or decision steps.");
 
-        group.MapGet("/{id}", async (string id, IMessageBus bus, CancellationToken ct) =>
+        group.MapGet("/{id}", async (
+            string id,
+            ClaimsPrincipal principal,
+            IMessageBus bus,
+            CancellationToken ct) =>
         {
-            var instance = await bus.InvokeAsync<WorkflowInstanceDto?>(
-                new GetWorkflowInstanceByIdQuery(id), ct);
+            var caller = ExtractCallerIdentity(principal);
+            try
+            {
+                var instance = await bus.InvokeAsync<WorkflowInstanceDto?>(
+                    new GetWorkflowInstanceByIdQuery(id, caller.CurrentUserId, caller.Sub, caller.Roles, caller.Groups), ct);
 
-            return instance != null ? Results.Ok(instance) : Results.NotFound();
+                return instance != null ? Results.Ok(instance) : Results.NotFound();
+            }
+            catch (WorkflowForbiddenException ex)
+            {
+                return Results.Json(new { code = "FORBIDDEN", error = ex.Message }, statusCode: StatusCodes.Status403Forbidden);
+            }
         })
         .WithName("GetWorkflowInstanceById")
         .WithSummary("Retrieves full details of a specific workflow instance.");
@@ -90,12 +108,19 @@ public static class InstanceEndpoints
             CancellationToken ct) =>
         {
             var caller = ExtractCallerIdentity(principal);
-            var viewFlow = await bus.InvokeAsync<ViewFlowDto?>(
-                new GetInstanceViewFlowQuery(id, caller.Roles, caller.Permissions), ct);
+            try
+            {
+                var viewFlow = await bus.InvokeAsync<ViewFlowDto?>(
+                    new GetInstanceViewFlowQuery(id, caller.Roles, caller.Permissions, caller.CurrentUserId, caller.Sub, caller.Groups), ct);
 
-            return viewFlow != null
-                ? Results.Ok(viewFlow)
-                : Results.NotFound(new { error = $"Workflow instance '{id}' not found." });
+                return viewFlow != null
+                    ? Results.Ok(viewFlow)
+                    : Results.NotFound(new { error = $"Workflow instance '{id}' not found." });
+            }
+            catch (WorkflowForbiddenException ex)
+            {
+                return Results.Json(new { code = "FORBIDDEN", error = ex.Message }, statusCode: StatusCodes.Status403Forbidden);
+            }
         })
         .WithName("GetInstanceViewFlow")
         .WithSummary("Retrieves the O(1) ViewFlow projection, timeline, and role-masked variables for an instance.");
@@ -112,12 +137,19 @@ public static class InstanceEndpoints
             int effectiveAfterSeq = Math.Max(0, afterSeq ?? 0);
             int effectiveLimit = Math.Clamp(limit ?? 50, 1, 200);
 
-            var page = await bus.InvokeAsync<InstanceEventsPageDto?>(
-                new GetInstanceEventsQuery(id, effectiveAfterSeq, effectiveLimit, caller.Roles, caller.Permissions), ct);
+            try
+            {
+                var page = await bus.InvokeAsync<InstanceEventsPageDto?>(
+                    new GetInstanceEventsQuery(id, effectiveAfterSeq, effectiveLimit, caller.Roles, caller.Permissions, caller.CurrentUserId, caller.Sub, caller.Groups), ct);
 
-            return page != null
-                ? Results.Ok(page)
-                : Results.NotFound(new { error = $"Workflow instance '{id}' not found." });
+                return page != null
+                    ? Results.Ok(page)
+                    : Results.NotFound(new { error = $"Workflow instance '{id}' not found." });
+            }
+            catch (WorkflowForbiddenException ex)
+            {
+                return Results.Json(new { code = "FORBIDDEN", error = ex.Message }, statusCode: StatusCodes.Status403Forbidden);
+            }
         })
         .WithName("GetInstanceEvents")
         .WithSummary("Retrieves cursor-paginated instance domain events ordered by sequence number.");

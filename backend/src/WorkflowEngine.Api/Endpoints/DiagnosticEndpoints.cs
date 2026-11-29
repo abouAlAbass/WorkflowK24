@@ -13,7 +13,7 @@ public static class DiagnosticEndpoints
     {
         var group = app.MapGroup("/api/diagnostics")
             .WithTags("Diagnostics")
-            .RequireAuthorization();
+            .RequireAuthorization("WorkflowOperator");
 
         group.MapGet("/failing/{instanceId}", async (string instanceId, IMessageBus bus, CancellationToken ct) =>
         {

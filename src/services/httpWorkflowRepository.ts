@@ -89,8 +89,13 @@ export class HttpWorkflowRepository implements WorkflowRepository {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Authentication failed: ${errorText}`);
+      if (response.status === 401) {
+        throw new Error('Email ou mot de passe incorrect.');
+      }
+      if (response.status === 429) {
+        throw new Error('Trop de tentatives. Veuillez réessayer plus tard.');
+      }
+      throw new Error(`Échec de l'authentification (erreur ${response.status}).`);
     }
 
     const data = await response.json();

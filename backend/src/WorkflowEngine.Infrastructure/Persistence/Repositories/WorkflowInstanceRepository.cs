@@ -20,6 +20,7 @@ public class WorkflowInstanceRepository : IWorkflowInstanceRepository
         return await _dbContext.WorkflowInstances
             .Include(i => i.WorkflowVersion)
                 .ThenInclude(v => v.Definition)
+            .Include(i => i.Tasks)
             .Include(i => i.AuditLogs)
             .FirstOrDefaultAsync(i => i.InstanceId == instanceId, ct);
     }
@@ -70,6 +71,7 @@ public class WorkflowInstanceRepository : IWorkflowInstanceRepository
         var query = _dbContext.WorkflowInstances
             .Include(i => i.WorkflowVersion)
                 .ThenInclude(v => v.Definition)
+            .Include(i => i.Tasks)
             .Include(i => i.AuditLogs)
             .AsQueryable();
 

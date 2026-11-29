@@ -1075,6 +1075,10 @@ namespace WorkflowEngine.Infrastructure.Migrations
 
                     b.Property<DateTime?>("LockoutEnd");
 
+                    b.Property<bool>("MustChangePassword")
+                        .ValueGeneratedOnAdd()
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150);
