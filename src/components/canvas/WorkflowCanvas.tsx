@@ -26,10 +26,22 @@ import { ParallelJoinNode } from '../nodes/ParallelJoinNode';
 import { TimerNode } from '../nodes/TimerNode';
 import { SetVariableNode } from '../nodes/SetVariableNode';
 import { CustomEdge } from './CustomEdge';
-import { ArrowLeft, ChevronRight, Layers, Sparkles, Undo2, Redo2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Layers, Sparkles, Undo2, Redo2, PanelLeft, Sliders } from 'lucide-react';
 import type { NodeType, WorkflowNodeCustomData } from '../../types/workflow';
 
-const CanvasContent: React.FC = () => {
+interface WorkflowCanvasProps {
+  onTogglePalette?: () => void;
+  onToggleInspector?: () => void;
+  isPaletteOpen?: boolean;
+  isInspectorOpen?: boolean;
+}
+
+const CanvasContent: React.FC<WorkflowCanvasProps> = ({
+  onTogglePalette,
+  onToggleInspector,
+  isPaletteOpen = false,
+  isInspectorOpen = false
+}) => {
   const { 
     nodes, 
     edges, 
@@ -230,7 +242,7 @@ const CanvasContent: React.FC = () => {
           color={isDark ? '#334155' : '#CBD5E1'} 
         />
 
-        {/* Canvas Undo / Redo Floating Toolbar */}
+        {/* Canvas Undo / Redo & Responsive Drawer Toggle Toolbar */}
         <div
           data-testid="canvas-undo-redo-toolbar"
           className={`absolute ${activeStageId ? 'top-20' : 'top-4'} start-4 z-10 flex items-center gap-1 p-1 rounded-xl border shadow-md backdrop-blur-md pointer-events-auto transition-colors ${
@@ -239,6 +251,27 @@ const CanvasContent: React.FC = () => {
               : 'bg-white/90 border-slate-300 text-[#0F172A]'
           }`}
         >
+          {onTogglePalette && (
+            <>
+              <button
+                type="button"
+                onClick={onTogglePalette}
+                aria-label="Toggle Node Palette"
+                aria-pressed={isPaletteOpen}
+                data-testid="canvas-toggle-palette-btn"
+                className={`lg:hidden p-2 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  isPaletteOpen
+                    ? 'bg-[#2563EB] text-white'
+                    : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <PanelLeft className="w-4 h-4" />
+                <span className="hidden sm:inline">Nodes</span>
+              </button>
+              <div className="lg:hidden w-px h-4 bg-slate-200 dark:bg-slate-700" />
+            </>
+          )}
+
           <button
             type="button"
             onClick={undo}
@@ -264,10 +297,31 @@ const CanvasContent: React.FC = () => {
             <Redo2 className="w-4 h-4" />
             <span className="hidden sm:inline">Redo</span>
           </button>
+
+          {onToggleInspector && (
+            <>
+              <div className="lg:hidden w-px h-4 bg-slate-200 dark:bg-slate-700" />
+              <button
+                type="button"
+                onClick={onToggleInspector}
+                aria-label="Toggle Node Inspector"
+                aria-pressed={isInspectorOpen}
+                data-testid="canvas-toggle-inspector-btn"
+                className={`lg:hidden p-2 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  isInspectorOpen
+                    ? 'bg-[#2563EB] text-white'
+                    : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Sliders className="w-4 h-4" />
+                <span className="hidden sm:inline">Inspector</span>
+              </button>
+            </>
+          )}
         </div>
 
         {/* 5. Restyle Minimap grouped with zoom controls */}
-        <div className="absolute bottom-4 right-4 z-10 flex flex-col items-end gap-2 pointer-events-none">
+        <div className="absolute bottom-4 end-4 z-10 flex flex-col items-end gap-2 pointer-events-none">
           <Controls 
             className={`!static !m-0 pointer-events-auto transition-colors ${
               isDark 
@@ -276,46 +330,48 @@ const CanvasContent: React.FC = () => {
             }`}
             showInteractive={false}
           />
-          <MiniMap 
-            nodeStrokeWidth={2}
-            zoomable
-            pannable
-            aria-label="Workflow Canvas Minimap"
-            style={{ width: 160, height: 100 }}
-            className={`!static !m-0 pointer-events-auto transition-all ${
-              isDark 
-                ? '!rounded-xl overflow-hidden shadow-md !border !border-slate-700 !bg-slate-900/85 !backdrop-blur-md' 
-                : '!rounded-xl overflow-hidden shadow-md !border !border-slate-300 !bg-white/85 !backdrop-blur-md'
-            }`}
-            nodeColor={(node: Node) => {
-              const data = node.data as unknown as WorkflowNodeCustomData;
-              switch (data?.nodeType) {
-                case 'trigger': return '#059669';
-                case 'approval': return '#2563EB';
-                case 'sendEmail': return '#D97706';
-                case 'end': return '#DC2626';
-                case 'decision': return '#7C3AED';
-                case 'stage': return '#6366F1';
-                case 'http': return '#0891B2';
-                case 'parallelSplit': return '#0284C7';
-                case 'parallelJoin': return '#0F766E';
-                case 'timer': return '#EA580C';
-                case 'setVariable': return '#9333EA';
-                default: return '#94A3B8';
-              }
-            }}
-            maskColor={isDark ? 'rgba(11, 15, 25, 0.75)' : 'rgba(241, 245, 249, 0.75)'}
-          />
+          <div className="hidden sm:block">
+            <MiniMap 
+              nodeStrokeWidth={2}
+              zoomable
+              pannable
+              aria-label="Workflow Canvas Minimap"
+              style={{ width: 160, height: 100 }}
+              className={`!static !m-0 pointer-events-auto transition-all ${
+                isDark 
+                  ? '!rounded-xl overflow-hidden shadow-md !border !border-slate-700 !bg-slate-900/85 !backdrop-blur-md' 
+                  : '!rounded-xl overflow-hidden shadow-md !border !border-slate-300 !bg-white/85 !backdrop-blur-md'
+              }`}
+              nodeColor={(node: Node) => {
+                const data = node.data as unknown as WorkflowNodeCustomData;
+                switch (data?.nodeType) {
+                  case 'trigger': return '#059669';
+                  case 'approval': return '#2563EB';
+                  case 'sendEmail': return '#D97706';
+                  case 'end': return '#DC2626';
+                  case 'decision': return '#7C3AED';
+                  case 'stage': return '#6366F1';
+                  case 'http': return '#0891B2';
+                  case 'parallelSplit': return '#0284C7';
+                  case 'parallelJoin': return '#0F766E';
+                  case 'timer': return '#EA580C';
+                  case 'setVariable': return '#9333EA';
+                  default: return '#94A3B8';
+                }
+              }}
+              maskColor={isDark ? 'rgba(11, 15, 25, 0.75)' : 'rgba(241, 245, 249, 0.75)'}
+            />
+          </div>
         </div>
       </ReactFlow>
     </div>
   );
 };
 
-export const WorkflowCanvas: React.FC = () => {
+export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = (props) => {
   return (
     <ReactFlowProvider>
-      <CanvasContent />
+      <CanvasContent {...props} />
     </ReactFlowProvider>
   );
 };

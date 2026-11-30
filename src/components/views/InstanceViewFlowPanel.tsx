@@ -58,6 +58,7 @@ export const InstanceViewFlowPanel: React.FC<InstanceViewFlowPanelProps> = ({
   readOnly = false
 }) => {
   const [flow, setFlow] = useState<ViewFlowData | null>(null);
+  const [activeViewTab, setActiveViewTab] = useState<'all' | 'graph' | 'timeline' | 'variables'>('all');
   const [loading, setLoading] = useState(true);
   const [busyCommand, setBusyCommand] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -190,7 +191,7 @@ export const InstanceViewFlowPanel: React.FC<InstanceViewFlowPanelProps> = ({
   return (
     <section
       aria-label={`ViewFlow Inspector for ${instanceId}`}
-      className="p-5 rounded-3xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] shadow-md space-y-5 transition-colors"
+      className="w-full lg:w-[680px] xl:w-full max-w-full p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] shadow-md space-y-5 transition-colors"
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0] dark:border-[#334155] pb-4">
@@ -388,177 +389,220 @@ export const InstanceViewFlowPanel: React.FC<InstanceViewFlowPanelProps> = ({
           Loading ViewFlow projection...
         </div>
       ) : flow ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Executed Nodes Projection */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-              Executed Nodes ({flow.nodes.length})
-            </h4>
-            {flow.nodes.length === 0 ? (
-              <p className="text-xs text-[#64748B] dark:text-slate-400">No node executions recorded yet.</p>
-            ) : (
-              <div className="space-y-2">
-                {flow.nodes.map((node, idx) => (
-                  <div
-                    key={`${node.nodeId}-${idx}`}
-                    className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#0F172A] dark:text-white">
-                          {node.nodeId}
-                        </span>
-                        <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[#475569] dark:text-slate-300">
-                          {node.type}
-                        </span>
+        <div className="space-y-4">
+          {/* Responsive Scrollable Tabs (Graphe, Timeline, Variables) */}
+          <div
+            role="tablist"
+            aria-label="ViewFlow Sections"
+            className="flex items-center gap-1.5 pb-2 border-b border-[#E2E8F0] dark:border-[#334155] overflow-x-auto whitespace-nowrap"
+          >
+            {(
+              [
+                { id: 'all', label: 'Vue complète' },
+                { id: 'graph', label: `Graphe (${flow.nodes.length})` },
+                { id: 'timeline', label: `Timeline (${flow.timeline.length})` },
+                { id: 'variables', label: `Variables (${Object.keys(flow.variables || {}).length})` }
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeViewTab === tab.id}
+                onClick={() => setActiveViewTab(tab.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0 ${
+                  activeViewTab === tab.id
+                    ? 'bg-[#2563EB] text-white shadow-2xs'
+                    : 'bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className={`grid grid-cols-1 ${activeViewTab === 'all' ? 'lg:grid-cols-2' : ''} gap-5`}>
+            {/* Executed Nodes Projection & Variables */}
+            {(activeViewTab === 'all' || activeViewTab === 'graph' || activeViewTab === 'variables') && (
+              <div className="space-y-3">
+                {(activeViewTab === 'all' || activeViewTab === 'graph') && (
+                  <>
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
+                      Executed Nodes ({flow.nodes.length})
+                    </h4>
+                    {flow.nodes.length === 0 ? (
+                      <p className="text-xs text-[#64748B] dark:text-slate-400">No node executions recorded yet.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {flow.nodes.map((node, idx) => (
+                          <div
+                            key={`${node.nodeId}-${idx}`}
+                            className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 space-y-1.5"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-xs font-bold text-[#0F172A] dark:text-white">
+                                  {node.nodeId}
+                                </span>
+                                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-[#475569] dark:text-slate-300">
+                                  {node.type}
+                                </span>
+                              </div>
+                              {renderNodeStatusBadge(node.status)}
+                            </div>
+                            <div className="flex items-center gap-4 text-[11px] text-[#64748B] dark:text-slate-400">
+                              <span>Attempts: <strong className="text-[#0F172A] dark:text-slate-200">{node.attempts}</strong></span>
+                              <span>Duration: <strong className="text-[#0F172A] dark:text-slate-200">{formatNodeDuration(node)}</strong></span>
+                            </div>
+                            {node.error && (
+                              <div className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 rounded-lg px-2 py-1">
+                                {node.error}
+                              </div>
+                            )}
+                          </div>
+                        ))}
                       </div>
-                      {renderNodeStatusBadge(node.status)}
-                    </div>
-                    <div className="flex items-center gap-4 text-[11px] text-[#64748B] dark:text-slate-400">
-                      <span>Attempts: <strong className="text-[#0F172A] dark:text-slate-200">{node.attempts}</strong></span>
-                      <span>Duration: <strong className="text-[#0F172A] dark:text-slate-200">{formatNodeDuration(node)}</strong></span>
-                    </div>
-                    {node.error && (
-                      <div className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 rounded-lg px-2 py-1">
-                        {node.error}
+                    )}
+
+                    {/* Parallel Branches & Join Barriers */}
+                    {((flow.tokens && flow.tokens.length > 0) || (flow.joinStates && flow.joinStates.length > 0)) && (
+                      <div className="pt-2 space-y-3" data-testid="viewflow-parallel-section">
+                        {flow.joinStates && flow.joinStates.length > 0 && (
+                          <div className="space-y-2">
+                            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400 flex items-center gap-1.5">
+                              <GitMerge className="w-3.5 h-3.5 text-[#0F766E] dark:text-teal-400" />
+                              <span>Join Synchronization ({flow.joinStates.length})</span>
+                            </h4>
+                            <div className="space-y-2">
+                              {flow.joinStates.map((join) => {
+                                const pct = join.expectedCount > 0
+                                  ? Math.min(100, Math.round((join.arrivedCount / join.expectedCount) * 100))
+                                  : 100;
+                                return (
+                                  <div
+                                    key={join.id}
+                                    className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 space-y-2"
+                                  >
+                                    <div className="flex items-center justify-between gap-2 text-xs">
+                                      <span className="font-mono font-bold text-[#0F172A] dark:text-white">
+                                        {join.splitNodeId} → {join.joinNodeId}
+                                      </span>
+                                      <span
+                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                          join.joinFired
+                                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                                            : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
+                                        }`}
+                                      >
+                                        {join.joinFired ? 'Fired' : 'Waiting'} ({join.arrivedCount}/{join.expectedCount})
+                                      </span>
+                                    </div>
+                                    <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                      <div
+                                        className={`h-full rounded-full transition-all ${
+                                          join.joinFired ? 'bg-emerald-500' : 'bg-sky-500'
+                                        }`}
+                                        style={{ width: `${pct}%` }}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        {flow.tokens && flow.tokens.length > 0 && (
+                          <div className="space-y-2">
+                            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400 flex items-center gap-1.5">
+                              <GitFork className="w-3.5 h-3.5 text-[#0284C7] dark:text-sky-400" />
+                              <span>Parallel Branch Tokens ({flow.tokens.length})</span>
+                            </h4>
+                            <div className="space-y-1.5">
+                              {flow.tokens.map((tok) => (
+                                <div
+                                  key={tok.id}
+                                  className="p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 flex items-center justify-between gap-2 text-xs"
+                                >
+                                  <div className="min-w-0">
+                                    <span className="font-mono font-bold text-[#0F172A] dark:text-white">
+                                      {tok.branchId || tok.id}
+                                    </span>
+                                    <span className="ms-2 font-mono text-[11px] text-[#64748B] dark:text-slate-400">
+                                      @ {tok.nodeId}
+                                    </span>
+                                  </div>
+                                  {renderNodeStatusBadge(tok.status)}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Instance Variables */}
+                {(activeViewTab === 'all' || activeViewTab === 'variables') && (
+                  <div className="pt-2 space-y-2">
+                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
+                      Context Variables
+                    </h4>
+                    {Object.keys(flow.variables || {}).length === 0 ? (
+                      <p className="text-xs text-[#64748B] dark:text-slate-400">No context variables.</p>
+                    ) : (
+                      <div className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 space-y-1.5">
+                        {Object.entries(flow.variables).map(([key, val]) => (
+                          <div key={key} className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-mono font-semibold text-[#475569] dark:text-slate-300">{key}</span>
+                            <span className="font-mono text-[#0F172A] dark:text-white truncate max-w-[60%]">
+                              {typeof val === 'object' && val !== null ? JSON.stringify(val) : String(val ?? '')}
+                            </span>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
-                ))}
+                )}
               </div>
             )}
 
-            {/* Parallel Branches & Join Barriers */}
-            {((flow.tokens && flow.tokens.length > 0) || (flow.joinStates && flow.joinStates.length > 0)) && (
-              <div className="pt-2 space-y-3" data-testid="viewflow-parallel-section">
-                {flow.joinStates && flow.joinStates.length > 0 && (
-                  <div className="space-y-2">
-                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400 flex items-center gap-1.5">
-                      <GitMerge className="w-3.5 h-3.5 text-[#0F766E] dark:text-teal-400" />
-                      <span>Join Synchronization ({flow.joinStates.length})</span>
-                    </h4>
-                    <div className="space-y-2">
-                      {flow.joinStates.map((join) => {
-                        const pct = join.expectedCount > 0
-                          ? Math.min(100, Math.round((join.arrivedCount / join.expectedCount) * 100))
-                          : 100;
-                        return (
-                          <div
-                            key={join.id}
-                            className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 space-y-2"
-                          >
-                            <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="font-mono font-bold text-[#0F172A] dark:text-white">
-                                {join.splitNodeId} → {join.joinNodeId}
-                              </span>
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                                  join.joinFired
-                                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
-                                    : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800'
-                                }`}
-                              >
-                                {join.joinFired ? 'Fired' : 'Waiting'} ({join.arrivedCount}/{join.expectedCount})
-                              </span>
-                            </div>
-                            <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                              <div
-                                className={`h-full rounded-full transition-all ${
-                                  join.joinFired ? 'bg-emerald-500' : 'bg-sky-500'
-                                }`}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {flow.tokens && flow.tokens.length > 0 && (
-                  <div className="space-y-2">
-                    <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400 flex items-center gap-1.5">
-                      <GitFork className="w-3.5 h-3.5 text-[#0284C7] dark:text-sky-400" />
-                      <span>Parallel Branch Tokens ({flow.tokens.length})</span>
-                    </h4>
-                    <div className="space-y-1.5">
-                      {flow.tokens.map((tok) => (
-                        <div
-                          key={tok.id}
-                          className="p-2.5 rounded-xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 flex items-center justify-between gap-2 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <span className="font-mono font-bold text-[#0F172A] dark:text-white">
-                              {tok.branchId || tok.id}
+            {/* Event Timeline */}
+            {(activeViewTab === 'all' || activeViewTab === 'timeline') && (
+              <div className="space-y-3">
+                <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
+                  Event Timeline ({flow.timeline.length})
+                </h4>
+                {flow.timeline.length === 0 ? (
+                  <p className="text-xs text-[#64748B] dark:text-slate-400">No domain events recorded yet.</p>
+                ) : (
+                  <ol className="space-y-2">
+                    {flow.timeline.map((evt) => (
+                      <li
+                        key={`${evt.id}-${evt.seq}`}
+                        className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 flex items-start justify-between gap-3"
+                      >
+                        <div className="space-y-0.5 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-[#2563EB] dark:text-blue-400">
+                              #{evt.seq}
                             </span>
-                            <span className="ms-2 font-mono text-[11px] text-[#64748B] dark:text-slate-400">
-                              @ {tok.nodeId}
-                            </span>
+                            <span className="text-xs font-bold text-[#0F172A] dark:text-white break-all">{evt.type}</span>
                           </div>
-                          {renderNodeStatusBadge(tok.status)}
+                          <div className="text-[11px] text-[#64748B] dark:text-slate-400">
+                            Actor: <strong className="text-[#0F172A] dark:text-slate-200">{evt.actorId || evt.actorType}</strong>
+                            {evt.nodeId ? ` • Node: ${evt.nodeId}` : ''}
+                          </div>
                         </div>
-                      ))}
-                    </div>
-                  </div>
+                        <time className="text-[10px] font-mono text-[#64748B] dark:text-slate-400 shrink-0">
+                          {new Date(evt.createdAt).toLocaleString()}
+                        </time>
+                      </li>
+                    ))}
+                  </ol>
                 )}
               </div>
-            )}
-
-            {/* Instance Variables */}
-            <div className="pt-2 space-y-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-                Context Variables
-              </h4>
-              {Object.keys(flow.variables || {}).length === 0 ? (
-                <p className="text-xs text-[#64748B] dark:text-slate-400">No context variables.</p>
-              ) : (
-                <div className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 space-y-1.5">
-                  {Object.entries(flow.variables).map(([key, val]) => (
-                    <div key={key} className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-mono font-semibold text-[#475569] dark:text-slate-300">{key}</span>
-                      <span className="font-mono text-[#0F172A] dark:text-white truncate max-w-[60%]">
-                        {typeof val === 'object' && val !== null ? JSON.stringify(val) : String(val ?? '')}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Event Timeline */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-              Event Timeline ({flow.timeline.length})
-            </h4>
-            {flow.timeline.length === 0 ? (
-              <p className="text-xs text-[#64748B] dark:text-slate-400">No domain events recorded yet.</p>
-            ) : (
-              <ol className="space-y-2">
-                {flow.timeline.map((evt) => (
-                  <li
-                    key={`${evt.id}-${evt.seq}`}
-                    className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-[#E2E8F0] dark:border-slate-700 flex items-start justify-between gap-3"
-                  >
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-[#2563EB] dark:text-blue-400">
-                          #{evt.seq}
-                        </span>
-                        <span className="text-xs font-bold text-[#0F172A] dark:text-white">{evt.type}</span>
-                      </div>
-                      <div className="text-[11px] text-[#64748B] dark:text-slate-400">
-                        Actor: <strong className="text-[#0F172A] dark:text-slate-200">{evt.actorId || evt.actorType}</strong>
-                        {evt.nodeId ? ` • Node: ${evt.nodeId}` : ''}
-                      </div>
-                    </div>
-                    <time className="text-[10px] font-mono text-[#64748B] dark:text-slate-400 shrink-0">
-                      {new Date(evt.createdAt).toLocaleString()}
-                    </time>
-                  </li>
-                ))}
-              </ol>
             )}
           </div>
         </div>

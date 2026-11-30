@@ -284,7 +284,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         aria-modal="true"
         aria-label="Global Search"
         data-testid="global-search-modal"
-        className="w-full max-w-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[70vh]"
+        className="w-[calc(100vw-2rem)] sm:w-full max-w-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-y-auto flex flex-col max-h-[90vh]"
       >
         {/* Search Input Header */}
         <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800">

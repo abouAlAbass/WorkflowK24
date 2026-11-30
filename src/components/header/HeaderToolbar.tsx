@@ -110,11 +110,11 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
   }, []);
 
   return (
-    <header className="h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 z-20 select-none shadow-xs text-[#0F172A] dark:text-slate-100 transition-colors">
+    <header className="min-h-14 sm:h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 px-3 sm:px-4 py-2 sm:py-0 z-20 select-none shadow-xs text-[#0F172A] dark:text-slate-100 transition-colors overflow-x-auto">
       {/* 2. Brand & Workflow Title - Fixed truncation & repositioned studio badge */}
-      <div className="flex items-center gap-3 min-w-0 flex-1 max-w-xl mr-4">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 max-w-xl me-2 sm:me-4">
         <div 
-          className="p-2 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-blue-500 text-white shadow-md shadow-blue-500/20 shrink-0"
+          className="hidden sm:flex p-2 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-blue-500 text-white shadow-md shadow-blue-500/20 shrink-0"
           aria-hidden="true"
         >
           <Workflow className="w-6 h-6" />
@@ -131,11 +131,11 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
               className="ty-workflow-title bg-transparent truncate focus:truncate-none focus:px-2 focus:py-0.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] transition-all border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 min-w-0 max-w-full"
             />
           </div>
-          <div className="flex items-center gap-2 -mt-0.5">
+          <div className="hidden sm:flex items-center gap-2 -mt-0.5">
             <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400 border border-blue-200 dark:border-blue-800 shrink-0">
               Tamam Workflow Studio
             </span>
-            <span className="text-[11px] text-[#475569] dark:text-slate-400 truncate font-medium">
+            <span className="hidden md:inline text-[11px] text-[#475569] dark:text-slate-400 truncate font-medium">
               Visual Workflow Designer
             </span>
           </div>
@@ -272,7 +272,7 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
               ref={overflowMenuRef}
               role="menu"
               aria-orientation="vertical"
-              className="absolute right-0 top-full mt-1.5 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 text-[#0F172A] dark:text-slate-100"
+              className="absolute end-0 top-full mt-1.5 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 text-[#0F172A] dark:text-slate-100"
             >
               {/* Menu Item 1: Export JSON */}
               <button

@@ -14,7 +14,8 @@ import {
   GitFork,
   GitMerge,
   Timer,
-  Variable
+  Variable,
+  X
 } from 'lucide-react';
 import type { NodeType } from '../../types/workflow';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
@@ -141,7 +142,15 @@ const PALETTE_ITEMS: NodePaletteItem[] = [
   }
 ];
 
-export const NodePalette: React.FC = () => {
+interface NodePaletteProps {
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export const NodePalette: React.FC<NodePaletteProps> = ({
+  isMobileOpen = false,
+  onCloseMobile
+}) => {
   const { addNode, loadTemplate, nodes } = useWorkflowStore();
   const { t } = useTheme();
 
@@ -152,22 +161,49 @@ export const NodePalette: React.FC = () => {
 
   const handleQuickAdd = (type: NodeType) => {
     addNode(type, { x: 350 + Math.random() * 80, y: 200 + Math.random() * 80 });
+    onCloseMobile?.();
   };
 
   return (
-    <aside className="w-72 shrink-0 bg-[#F8FAFC] dark:bg-slate-900 border-e border-slate-200 dark:border-slate-800 flex flex-col h-full z-10 select-none shadow-xs text-[#0F172A] dark:text-slate-100 transition-colors">
-      {/* Sidebar Header */}
-      <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <FolderKanban className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
-          <h2 className="ty-panel-title">
-            {t.toolbox.title}
-          </h2>
+    <>
+      {isMobileOpen && (
+        <div
+          onClick={onCloseMobile}
+          className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs lg:hidden"
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`${
+          isMobileOpen
+            ? 'fixed inset-y-0 start-0 z-40 flex shadow-2xl'
+            : 'hidden'
+        } lg:flex lg:static lg:z-10 lg:shadow-xs w-72 max-w-[85vw] shrink-0 bg-[#F8FAFC] dark:bg-slate-900 border-e border-slate-200 dark:border-slate-800 flex-col h-full select-none text-[#0F172A] dark:text-slate-100 transition-colors`}
+      >
+        {/* Sidebar Header */}
+        <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <FolderKanban className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
+            <h2 className="ty-panel-title truncate">
+              {t.toolbox.title}
+            </h2>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="ty-badge num-tabular shrink-0 bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 rounded-full border border-slate-200 dark:border-slate-700">
+              {nodes.length} {t.toolbox.nodesCount}
+            </span>
+            {onCloseMobile && (
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Close node palette"
+                className="lg:hidden p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
-        <span className="ty-badge num-tabular shrink-0 bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 rounded-full border border-slate-200 dark:border-slate-700">
-          {nodes.length} {t.toolbox.nodesCount}
-        </span>
-      </div>
 
       {/* Preset Workflow Templates */}
       <div className="p-2.5 border-b border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900/60">
@@ -248,7 +284,7 @@ export const NodePalette: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleQuickAdd(item.type)}
-                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1 rounded-lg text-[10px] bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-[#0F172A] dark:text-slate-100 transition-opacity cursor-pointer"
+                  className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 p-1 rounded-lg text-[10px] bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-[#0F172A] dark:text-slate-100 transition-opacity cursor-pointer"
                   title={t.toolbox.quickAdd}
                   aria-label={`${t.toolbox.quickAdd}: ${item.label}`}
                 >
@@ -264,6 +300,7 @@ export const NodePalette: React.FC = () => {
       <div className="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[11px] text-[#475569] dark:text-slate-400 flex items-center justify-between font-medium">
         <span>{t.toolbox.dragHint}</span>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 };

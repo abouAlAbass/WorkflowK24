@@ -23,7 +23,9 @@ import {
   KeyRound,
   Server,
   FileSpreadsheet,
-  Store
+  Store,
+  Menu,
+  X
 } from 'lucide-react';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
 import { useSmartFormStore } from '../../store/useSmartFormStore';
@@ -55,6 +57,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const { theme, toggleTheme, designTheme, language, setLanguage, direction, toggleDirection, t } = useTheme();
   const smartFormsCount = useSmartFormStore((s) => s.forms.length);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isEnvDropdownOpen, setIsEnvDropdownOpen] = useState(false);
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -70,11 +73,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsGlobalSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape' && isMobileDrawerOpen) {
+        setIsMobileDrawerOpen(false);
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, []);
+  }, [isMobileDrawerOpen]);
 
   const repo = getWorkflowRepository();
   const authSession = repo.getAuthSession();
@@ -184,33 +189,45 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     <div
       dir={direction}
       data-design-theme={designTheme}
-      className={`w-screen h-screen flex flex-col overflow-hidden antialiased bg-[#F1F5F9] dark:bg-[#0B0F19] text-[#0F172A] dark:text-[#F8FAFC] transition-colors duration-200 theme-${designTheme}`}
+      className={`w-screen h-screen flex flex-col overflow-hidden overflow-x-hidden antialiased bg-[#F1F5F9] dark:bg-[#0B0F19] text-[#0F172A] dark:text-[#F8FAFC] transition-colors duration-200 theme-${designTheme}`}
       style={{ fontFamily: 'var(--theme-font-family)' }}
     >
       {/* Executive Top Header Navigation */}
-      <header className="h-16 bg-white dark:bg-[#111827] border-b border-[#E2E8F0] dark:border-[#1F2937] px-4 flex items-center justify-between z-30 select-none shadow-2xs transition-colors duration-200">
-        {/* Brand & App Title */}
-        <div className="flex items-center gap-3">
+      <header className="h-16 bg-white dark:bg-[#111827] border-b border-[#E2E8F0] dark:border-[#1F2937] px-3 sm:px-4 flex items-center justify-between gap-2 z-30 select-none shadow-2xs transition-colors duration-200">
+        {/* Mobile Hamburger + Brand & App Title */}
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => setIsMobileDrawerOpen(true)}
+            aria-label="Open navigation menu"
+            aria-expanded={isMobileDrawerOpen}
+            aria-controls="mobile-nav-drawer"
+            data-testid="mobile-menu-trigger"
+            className="lg:hidden p-2 rounded-xl border border-[#CBD5E1] dark:border-[#1F2937] bg-white dark:bg-[#111827] hover:bg-slate-100 dark:hover:bg-slate-800 text-[#0F172A] dark:text-slate-100 transition-colors cursor-pointer shrink-0 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+
           <div className="p-2 rounded-xl bg-slate-900 dark:bg-blue-600 text-white shadow-xs flex items-center justify-center shrink-0">
             <Workflow className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-sm ty-logo-name text-[#0F172A] dark:text-white">
-                {t.common.appName} <span className="ty-logo-studio">{t.common.studioName}</span>
+              <h1 className="text-sm ty-logo-name text-[#0F172A] dark:text-white truncate">
+                {t.common.appName} <span className="ty-logo-studio hidden sm:inline">{t.common.studioName}</span>
               </h1>
-              <span className="ty-badge num-tabular rounded-full bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              <span className="hidden sm:inline-flex ty-badge num-tabular rounded-full bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
                 {t.common.version}
               </span>
             </div>
-            <p className="ty-logo-sub">
+            <p className="ty-logo-sub hidden sm:block truncate">
               {t.common.tagline}
             </p>
           </div>
         </div>
 
         {/* Center Global Search (WCAG AA Compliant contrast) */}
-        <div className="hidden md:flex items-center flex-1 max-w-md mx-8 relative">
+        <div className="hidden md:flex items-center flex-1 max-w-md mx-4 lg:mx-8 relative">
           <button
             type="button"
             onClick={() => setIsGlobalSearchOpen(true)}
@@ -229,12 +246,26 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         </div>
 
         {/* Right Top Bar Actions */}
-        <div className="flex items-center gap-2">
-          {/* Design System Preset Switcher */}
-          <ThemeSelector />
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Mobile Search Icon Trigger (< md) */}
+          <button
+            type="button"
+            onClick={() => setIsGlobalSearchOpen(true)}
+            aria-label="Open global search"
+            data-testid="mobile-search-trigger"
+            className="md:hidden p-2 rounded-xl border border-[#CBD5E1] dark:border-[#1F2937] bg-white dark:bg-[#111827] hover:bg-slate-100 dark:hover:bg-slate-800 text-[#0F172A] dark:text-slate-100 shadow-2xs transition-colors flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+            title="Search (⌘K)"
+          >
+            <Search className="w-4 h-4" />
+          </button>
 
-          {/* Language & Direction Switcher */}
-          <div className="relative">
+          {/* Secondary Controls (Desktop & Tablet >= md; grouped in drawer on mobile < md) */}
+          <div className="hidden md:flex items-center gap-2">
+            {/* Design System Preset Switcher */}
+            <ThemeSelector />
+
+            {/* Language & Direction Switcher */}
+            <div className="relative">
             <button
               onClick={() => setIsLangDropdownOpen(!isLangDropdownOpen)}
               aria-label="Switch Language and Direction"
@@ -412,8 +443,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             )}
           </div>
 
+          </div>
+
           {/* Authenticated User Profile Menu */}
-          <div className="relative ps-2.5 border-s border-[#E2E8F0] dark:border-[#1F2937]">
+          <div className="relative ps-1.5 md:ps-2.5 md:border-s border-[#E2E8F0] dark:border-[#1F2937]">
             <button
               type="button"
               onClick={() => {
@@ -542,11 +575,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
       {/* Main Workspace Body */}
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Sidebar Navigation */}
+        {/* Desktop Sidebar Navigation (>= lg) */}
         <aside
-          className={`${
+          className={`hidden lg:flex ${
             isSidebarCollapsed ? 'w-16' : 'app-sidebar-expanded shrink-0'
-          } bg-white dark:bg-[#111827] border-e border-[#E2E8F0] dark:border-[#1F2937] flex flex-col h-full z-20 select-none shadow-2xs transition-all duration-200 text-[#0F172A] dark:text-slate-100`}
+          } bg-white dark:bg-[#111827] border-e border-[#E2E8F0] dark:border-[#1F2937] flex-col h-full z-20 select-none shadow-2xs transition-all duration-200 text-[#0F172A] dark:text-slate-100`}
         >
           {/* Nav Items List */}
           <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
@@ -611,8 +644,165 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           </div>
         </aside>
 
+        {/* Mobile & Tablet Sliding Drawer (< lg) */}
+        {isMobileDrawerOpen && (
+          <>
+            <div
+              data-testid="mobile-nav-overlay"
+              onClick={() => setIsMobileDrawerOpen(false)}
+              className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
+              aria-hidden="true"
+            />
+            <aside
+              id="mobile-nav-drawer"
+              data-testid="mobile-nav-drawer"
+              aria-label="Mobile Navigation"
+              className="fixed inset-y-0 start-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-[#111827] border-e border-[#E2E8F0] dark:border-[#1F2937] flex flex-col shadow-2xl lg:hidden select-none text-[#0F172A] dark:text-slate-100"
+            >
+              {/* Drawer Header */}
+              <div className="h-16 px-4 border-b border-[#E2E8F0] dark:border-[#1F2937] flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="p-2 rounded-xl bg-slate-900 dark:bg-blue-600 text-white shadow-xs shrink-0">
+                    <Workflow className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-sm font-bold text-[#0F172A] dark:text-white truncate block">
+                      {t.common.appName} {t.common.studioName}
+                    </span>
+                    <span className="text-[10px] font-mono text-[#64748B] dark:text-slate-400 block">
+                      {t.common.version}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileDrawerOpen(false)}
+                  aria-label="Close navigation menu"
+                  data-testid="mobile-drawer-close"
+                  className="p-1.5 rounded-xl text-slate-400 hover:text-[#0F172A] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Drawer Navigation Items */}
+              <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+                {visibleNavItems.map((item) => {
+                  const isActive = currentTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setCurrentTab(item.id);
+                        setIsMobileDrawerOpen(false);
+                      }}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`ty-nav w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                        isActive
+                          ? 'bg-[#2563EB] text-white shadow-2xs'
+                          : 'text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-slate-800/80 hover:text-[#0F172A] dark:hover:text-slate-100'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1 text-start">
+                        <span className={`shrink-0 ${isActive ? 'text-white' : 'text-[#475569] dark:text-slate-400'}`}>
+                          {item.icon}
+                        </span>
+                        <span className="min-w-0 truncate">{item.label}</span>
+                      </div>
+                      {item.badge !== undefined && (
+                        <span
+                          className={`ty-badge num-tabular rounded-full ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : 'bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* Mobile-only Secondary Controls (< md) */}
+              <div className="md:hidden p-3 border-t border-[#E2E8F0] dark:border-[#1F2937] bg-[#F8FAFC] dark:bg-slate-900/60 space-y-3 shrink-0">
+                {/* Design System & Dark Mode */}
+                <div className="flex items-center justify-between gap-2">
+                  <ThemeSelector />
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+                    className="px-3 py-2 rounded-xl border border-[#CBD5E1] dark:border-slate-700 bg-white dark:bg-[#111827] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    {theme === 'dark' ? (
+                      <>
+                        <Sun className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Light</span>
+                      </>
+                    ) : (
+                      <>
+                        <Moon className="w-3.5 h-3.5 text-slate-700" />
+                        <span>Dark</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Language EN / FR / AR */}
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400 block">
+                    {t.common.language} ({direction.toUpperCase()})
+                  </span>
+                  <div className="grid grid-cols-3 gap-1">
+                    {(['en', 'fr', 'ar'] as const).map((lang) => (
+                      <button
+                        key={lang}
+                        type="button"
+                        onClick={() => setLanguage(lang)}
+                        className={`px-2 py-1.5 rounded-lg text-xs font-bold uppercase cursor-pointer border transition-colors ${
+                          language === lang
+                            ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                            : 'bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        {lang === 'ar' ? 'العربية' : lang.toUpperCase()}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Environment Switcher */}
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400 block">
+                    {t.profile.selectEnvironment}
+                  </span>
+                  <div className="grid grid-cols-3 gap-1">
+                    {environments.map((env) => (
+                      <button
+                        key={env}
+                        type="button"
+                        onClick={() => setCurrentEnv(env)}
+                        className={`px-2 py-1.5 rounded-lg text-[11px] font-bold truncate cursor-pointer border transition-colors ${
+                          currentEnv === env
+                            ? getEnvBadgeStyle(env)
+                            : 'bg-white dark:bg-[#111827] text-[#475569] dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        {env === 'Development' ? 'Dev' : env === 'Production' ? 'Prod' : 'Staging'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </>
+        )}
+
         {/* View Content Region */}
-        <main className="flex-1 flex flex-col overflow-hidden bg-[#F1F5F9] dark:bg-[#0B0F19] transition-colors duration-200 relative">
+        <main className="flex-1 min-w-0 flex flex-col overflow-hidden bg-[#F1F5F9] dark:bg-[#0B0F19] transition-colors duration-200 relative">
           {children}
         </main>
       </div>

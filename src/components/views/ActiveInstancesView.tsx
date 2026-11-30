@@ -67,13 +67,13 @@ export const ActiveInstancesView: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 select-none">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 select-none">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-extrabold text-[#0F172A] dark:text-white flex items-center gap-2">
-            <Activity className="w-5 h-5 text-[#2563EB] dark:text-blue-400" />
-            Active Process Instances & Real-Time Monitoring
+        <div className="text-start">
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#0F172A] dark:text-white flex items-center gap-2">
+            <Activity className="w-5 h-5 text-[#2563EB] dark:text-blue-400 shrink-0" />
+            <span>Active Process Instances &amp; Real-Time Monitoring</span>
           </h2>
           <p className="text-xs text-[#64748B] dark:text-slate-400 font-medium">
             Monitor running, completed, pending, and failed workflow executions across all environments
@@ -85,7 +85,7 @@ export const ActiveInstancesView: React.FC = () => {
             loadTemplate('onboarding');
             setCurrentTab('designer');
           }}
-          className="px-4 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+          className="px-4 py-2 bg-[#2563EB] hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md cursor-pointer transition-all shrink-0"
         >
           <Play className="w-4 h-4 fill-white" />
           <span>Launch New Instance</span>
@@ -95,22 +95,22 @@ export const ActiveInstancesView: React.FC = () => {
       {/* Control Filters */}
       <div className="p-4 rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#94A3B8] absolute start-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter instances by name, ID, or requester..."
-            className="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700 rounded-xl pl-10 pr-4 py-2 text-xs text-[#0F172A] dark:text-slate-100 placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+            className="w-full bg-[#F1F5F9] dark:bg-slate-800/80 border border-[#E2E8F0] dark:border-slate-700 rounded-xl ps-10 pe-4 py-2 text-xs text-[#0F172A] dark:text-slate-100 placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
           />
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-[#F1F5F9] dark:bg-slate-800 rounded-xl border border-[#E2E8F0] dark:border-slate-700">
+        <div className="flex items-center gap-1.5 p-1 bg-[#F1F5F9] dark:bg-slate-800 rounded-xl border border-[#E2E8F0] dark:border-slate-700 overflow-x-auto whitespace-nowrap">
           {['ALL', 'RUNNING', 'PENDING', 'COMPLETED', 'FAILED'].map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 ${
                 statusFilter === st
                   ? 'bg-white dark:bg-slate-900 text-[#2563EB] dark:text-blue-400 shadow-2xs'
                   : 'text-[#64748B] dark:text-slate-400 hover:text-[#0F172A] dark:hover:text-slate-200'
@@ -122,18 +122,92 @@ export const ActiveInstancesView: React.FC = () => {
         </div>
       </div>
 
-      {/* Table Card */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] shadow-xs overflow-hidden transition-colors">
+      {/* Mobile Stacked Cards (< md) */}
+      <div className="md:hidden space-y-3" data-testid="instances-mobile-cards">
+        {filteredInstances.map((inst) => (
+          <article
+            key={inst.id}
+            className="p-4 rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] shadow-xs space-y-3 text-start"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <span className="font-mono text-[10px] font-bold text-[#2563EB] dark:text-blue-400 bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-800 inline-block">
+                  {inst.id}
+                </span>
+                <h3 className="text-sm font-extrabold text-[#0F172A] dark:text-white mt-1 truncate">
+                  {inst.workflowName}
+                </h3>
+              </div>
+              <div className="shrink-0">{renderStatusBadge(inst.status)}</div>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs">
+              <img
+                src={inst.requesterAvatar}
+                alt={inst.requester}
+                className="w-6 h-6 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+              />
+              <div className="min-w-0">
+                <span className="font-bold text-[#0F172A] dark:text-slate-200">{inst.requester}</span>
+                <span className="text-[11px] text-[#64748B] dark:text-slate-400 ms-1.5">• {inst.currentStep}</span>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[10px] font-bold text-[#64748B] dark:text-slate-400 font-mono">
+                <span>Started {inst.startedAt}</span>
+                <span>{inst.progress}%</span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    inst.status === 'FAILED'
+                      ? 'bg-rose-500'
+                      : inst.status === 'COMPLETED'
+                        ? 'bg-emerald-500'
+                        : 'bg-[#2563EB]'
+                  }`}
+                  style={{ width: `${inst.progress}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button
+                type="button"
+                onClick={() => setSelectedInstanceId(inst.id)}
+                className="flex-1 justify-center px-3 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-bold text-xs shadow-2xs inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                ViewFlow
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  loadTemplate(inst.templateKey === 'custom' ? 'onboarding' : inst.templateKey);
+                  setCurrentTab('designer');
+                }}
+                className="flex-1 justify-center px-3 py-2 rounded-xl border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-[#0F172A] dark:text-slate-200 font-bold text-xs shadow-2xs transition-colors cursor-pointer"
+              >
+                Inspect Graph
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop Table Card (>= md) */}
+      <div className="hidden md:block p-5 rounded-3xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] shadow-xs overflow-hidden transition-colors">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-start border-collapse">
             <thead>
               <tr className="border-b border-[#E2E8F0] dark:border-[#334155] text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400">
-                <th className="pb-3 px-3">Instance ID & Name</th>
-                <th className="pb-3 px-3">Requester</th>
-                <th className="pb-3 px-3">Current Step</th>
-                <th className="pb-3 px-3">Execution Progress</th>
-                <th className="pb-3 px-3">Status</th>
-                <th className="pb-3 px-3 text-right">Actions</th>
+                <th className="pb-3 px-3 text-start">Instance ID &amp; Name</th>
+                <th className="pb-3 px-3 text-start">Requester</th>
+                <th className="pb-3 px-3 text-start">Current Step</th>
+                <th className="pb-3 px-3 text-start">Execution Progress</th>
+                <th className="pb-3 px-3 text-start">Status</th>
+                <th className="pb-3 px-3 text-end">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#334155] text-xs">

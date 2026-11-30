@@ -25,7 +25,7 @@ export const ValidationModal: React.FC<ValidationModalProps> = ({ isOpen, onClos
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 select-none animate-fade-in text-[#0F172A] dark:text-slate-100">
-      <div className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col transition-colors">
+      <div className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-3xl w-[calc(100vw-2rem)] sm:w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col transition-colors">
         {/* Header */}
         <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-[#F8FAFC] dark:bg-slate-900 flex items-center justify-between">
           <div className="flex items-center gap-2">

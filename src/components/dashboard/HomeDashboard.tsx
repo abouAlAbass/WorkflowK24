@@ -98,19 +98,19 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onOpenPackageModal
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 select-none bg-[#F1F5F9] dark:bg-[#0B0F19]">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 select-none bg-[#F1F5F9] dark:bg-[#0B0F19]">
       {/* Top Executive Welcome Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 text-white border border-slate-800 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 text-white border border-slate-800 shadow-sm">
         <div className="space-y-1">
           <span className="text-[11px] font-mono font-medium tracking-wider uppercase text-slate-400 bg-white/10 px-2.5 py-0.5 rounded-full">
             Executive Control Center
           </span>
-          <h2 className="text-xl font-semibold tracking-tight text-white">Welcome back, Mohamed Fetni 👋</h2>
+          <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-white">Welcome back, Mohamed Fetni 👋</h2>
           <p className="text-xs text-slate-300 max-w-xl font-medium leading-relaxed">
             You have <strong className="text-white font-semibold">{pendingCount} pending approvals</strong> requiring decision across {activeCount} active business process workflows.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {onOpenPackageModal && (
             <button
               type="button"
@@ -132,7 +132,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onOpenPackageModal
       </div>
 
       {/* Top KPI Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* KPI 1: Pending Approvals */}
         <div className="p-5 rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] shadow-2xs space-y-2.5 transition-colors">
           <div className="flex items-center justify-between">
@@ -252,14 +252,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onOpenPackageModal
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full text-start border-collapse">
                   <thead>
                     <tr className="border-b border-[#E2E8F0] dark:border-[#1F2937] text-[11px] font-semibold uppercase tracking-wider text-[#475569] dark:text-slate-400">
-                      <th className="pb-3 px-2">Task / Workflow</th>
-                      <th className="pb-3 px-2">Requester</th>
-                      <th className="pb-3 px-2">Due Date</th>
-                      <th className="pb-3 px-2">Status</th>
-                      <th className="pb-3 px-2 text-right">Quick Decision</th>
+                      <th className="pb-3 px-2 text-start">Task / Workflow</th>
+                      <th className="pb-3 px-2 text-start">Requester</th>
+                      <th className="pb-3 px-2 text-start">Due Date</th>
+                      <th className="pb-3 px-2 text-start">Status</th>
+                      <th className="pb-3 px-2 text-end">Quick Decision</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#1F2937] text-xs">
@@ -429,7 +429,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onOpenPackageModal
       {/* Decision Action Modal */}
       {selectedTask && modalAction && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 select-none animate-fade-in text-[#0F172A] dark:text-slate-100">
-          <div className="border border-[#E2E8F0] dark:border-[#1F2937] bg-white dark:bg-[#111827] rounded-2xl w-full max-w-lg shadow-xl overflow-hidden flex flex-col transition-colors">
+          <div className="border border-[#E2E8F0] dark:border-[#1F2937] bg-white dark:bg-[#111827] rounded-2xl w-[calc(100vw-2rem)] sm:w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl flex flex-col transition-colors">
             {/* Modal Header */}
             <div className="p-4 border-b border-[#E2E8F0] dark:border-[#1F2937] bg-[#F8FAFC] dark:bg-[#0B0F19] flex items-center justify-between">
               <div className="flex items-center gap-2">
