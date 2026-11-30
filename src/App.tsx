@@ -34,6 +34,9 @@ export function App() {
   const [jsonModalTab, setJsonModalTab] = useState<'export' | 'import' | 'database'>('export');
   const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
   const [isValidationModalOpen, setIsValidationModalOpen] = useState(false);
+  const [isDesignerPaletteOpen, setIsDesignerPaletteOpen] = useState(false);
+  const [isDesignerInspectorOpen, setIsDesignerInspectorOpen] = useState(false);
+  const [isMobileDesignerBannerDismissed, setIsMobileDesignerBannerDismissed] = useState(false);
   
   const currentTab = useWorkflowStore((state) => state.currentTab);
   const isModeModalOpen = useWorkflowStore((state) => state.isModeModalOpen);
@@ -96,10 +99,45 @@ export function App() {
               onOpenValidationModal={() => setIsValidationModalOpen(true)}
               onOpenPackageModal={() => setIsPackageModalOpen(true)}
             />
+            {!isMobileDesignerBannerDismissed && (
+              <div
+                data-testid="mobile-designer-banner"
+                className="md:hidden px-3 py-2 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 text-[11px] font-medium text-amber-900 dark:text-amber-200 flex items-center justify-between gap-2 shrink-0"
+              >
+                <span>
+                  Consultation tactile activée · L&apos;édition complète par glisser-déposer est optimisée pour tablette ou ordinateur.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileDesignerBannerDismissed(true)}
+                  aria-label="Fermer le bandeau d'information"
+                  className="px-1.5 py-0.5 rounded text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 font-bold shrink-0 cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
             <div className="flex-1 flex overflow-hidden relative">
-              <NodePalette />
-              <WorkflowCanvas />
-              <ConfigDrawer />
+              <NodePalette
+                isMobileOpen={isDesignerPaletteOpen}
+                onCloseMobile={() => setIsDesignerPaletteOpen(false)}
+              />
+              <WorkflowCanvas
+                isPaletteOpen={isDesignerPaletteOpen}
+                isInspectorOpen={isDesignerInspectorOpen}
+                onTogglePalette={() => {
+                  setIsDesignerPaletteOpen((v) => !v);
+                  setIsDesignerInspectorOpen(false);
+                }}
+                onToggleInspector={() => {
+                  setIsDesignerInspectorOpen((v) => !v);
+                  setIsDesignerPaletteOpen(false);
+                }}
+              />
+              <ConfigDrawer
+                isMobileOpen={isDesignerInspectorOpen}
+                onCloseMobile={() => setIsDesignerInspectorOpen(false)}
+              />
               <SimulatorPanel />
             </div>
           </div>

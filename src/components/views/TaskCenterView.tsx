@@ -34,6 +34,7 @@ export const TaskCenterView: React.FC = () => {
   const fetchFormVersion = useSmartFormStore((s) => s.fetchFormVersion);
 
   const [selectedTask, setSelectedTask] = useState<ActionItemTask | null>(actionItemTasks[0] || null);
+  const [isMobileDetailOpen, setIsMobileDetailOpen] = useState(false);
   const [selectedOutcome, setSelectedOutcome] = useState<ApprovalOutcome | null>(null);
   const [comment, setComment] = useState('');
   const [formPatch, setFormPatch] = useState<Record<string, unknown>>({});
@@ -162,6 +163,7 @@ export const TaskCenterView: React.FC = () => {
 
   const handleSelectTask = (task: ActionItemTask) => {
     setSelectedTask(task);
+    setIsMobileDetailOpen(true);
     setSelectedOutcome(null);
     setComment('');
     setFormPatch({});
@@ -380,20 +382,20 @@ export const TaskCenterView: React.FC = () => {
     !!selectedTask?.onBehalfOfUserId || selectedTask?.status === ('DELEGATED' as ActionItemTask['status']);
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6 select-none">
+    <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 select-none">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="text-start">
-          <h2 className="text-xl font-extrabold text-[#0F172A] dark:text-white flex items-center gap-2">
-            <Inbox className="w-5 h-5 text-[#2563EB] dark:text-blue-400" />
-            Central Task Inbox & Approval Decisions
+          <h2 className="text-lg sm:text-xl font-extrabold text-[#0F172A] dark:text-white flex items-center gap-2">
+            <Inbox className="w-5 h-5 text-[#2563EB] dark:text-blue-400 shrink-0" />
+            <span>Central Task Inbox &amp; Approval Decisions</span>
           </h2>
           <p className="text-xs text-[#64748B] dark:text-slate-400 font-medium">
-            Review pending task worklists, manage delegations & group claims, and log binding decision outcomes
+            Review pending task worklists, manage delegations &amp; group claims, and log binding decision outcomes
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -447,67 +449,184 @@ export const TaskCenterView: React.FC = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left: Task List */}
+          {/* Left: Task List (Mobile Stacked Cards < md, Tablet/Desktop Table & Cards >= md) */}
           <div className="space-y-3">
             <span className="text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-slate-400 block px-1 text-start">
               Pending Inbox ({actionItemTasks.length})
             </span>
 
-            {actionItemTasks.map((t) => {
-              const isSelected = selectedTask?.id === t.id;
-              return (
-                <div
-                  key={t.id}
-                  onClick={() => handleSelectTask(t)}
-                  className={`p-4 rounded-2xl border transition-all cursor-pointer text-start ${isSelected
-                    ? 'border-[#2563EB] dark:border-blue-500 bg-blue-50/50 dark:bg-slate-800 shadow-sm'
-                    : 'border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] hover:border-slate-300 dark:hover:border-slate-700'
-                    }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-[#2563EB] dark:text-blue-400">
-                      {t.id}
-                    </span>
-                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> Due {t.dueDate}
-                    </span>
-                  </div>
-
-                  <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-white mt-2 leading-snug">
-                    {t.title}
-                  </h4>
-
-                  <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                    {t.resolutionPolicy && t.resolutionPolicy !== 'Single' && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">
-                        {t.resolutionPolicy}
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="md:hidden space-y-3" data-testid="task-mobile-cards">
+              {actionItemTasks.map((t) => {
+                const isSelected = selectedTask?.id === t.id;
+                return (
+                  <article
+                    key={t.id}
+                    className={`p-4 rounded-2xl border transition-all text-start space-y-2.5 ${isSelected
+                      ? 'border-[#2563EB] dark:border-blue-500 bg-blue-50/50 dark:bg-slate-800 shadow-sm'
+                      : 'border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B]'
+                      }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-[#2563EB] dark:text-blue-400">
+                        {t.status}
                       </span>
-                    )}
-                    {t.claimedByUserId && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
-                        Claimed: {t.claimedByUserId}
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        t.priority === 'High'
+                          ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                      }`}>
+                        {t.priority}
                       </span>
-                    )}
-                    {t.onBehalfOfUserId && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
-                        On behalf of {t.onBehalfOfUserId}
-                      </span>
-                    )}
-                  </div>
+                    </div>
 
-                  <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-[#64748B] dark:text-slate-400">
-                    <img src={t.requesterAvatar} alt={t.requester} className="w-5 h-5 rounded-full object-cover" />
-                    <span>{t.requester} • {t.department}</span>
+                    <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-white leading-snug">
+                      {t.title}
+                    </h4>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex items-center gap-2 min-w-0 text-[11px] text-[#64748B] dark:text-slate-400">
+                        <img src={t.requesterAvatar} alt={t.requester} className="w-5 h-5 rounded-full object-cover shrink-0" />
+                        <span className="truncate">{t.requester}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTask(t)}
+                        className="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold shrink-0 cursor-pointer"
+                      >
+                        Review &amp; Decide
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Tablet Table View (md to lg) */}
+            <div className="hidden md:block lg:hidden rounded-2xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] overflow-hidden" data-testid="task-tablet-table">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-start border-collapse">
+                  <thead className="bg-slate-50 dark:bg-slate-900/80 text-[#475569] dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                      <th className="px-4 py-3 text-start font-bold">Task</th>
+                      <th className="px-4 py-3 text-start font-bold">Requester</th>
+                      <th className="px-4 py-3 text-start font-bold">Priority</th>
+                      <th className="px-4 py-3 text-start font-bold">Status</th>
+                      <th className="px-4 py-3 text-end font-bold">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {actionItemTasks.map((t) => (
+                      <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                        <td className="px-4 py-3">
+                          <div className="font-bold text-[#0F172A] dark:text-white">{t.title}</div>
+                          <div className="text-[10px] font-mono text-[#64748B] dark:text-slate-400">{t.id} • Due {t.dueDate}</div>
+                        </td>
+                        <td className="px-4 py-3 text-[#475569] dark:text-slate-300">{t.requester}</td>
+                        <td className="px-4 py-3">{t.priority}</td>
+                        <td className="px-4 py-3">{t.status}</td>
+                        <td className="px-4 py-3 text-end">
+                          <button
+                            type="button"
+                            onClick={() => handleSelectTask(t)}
+                            className="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
+                          >
+                            Open
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Desktop Master List (>= lg) */}
+            <div className="hidden lg:block space-y-3">
+              {actionItemTasks.map((t) => {
+                const isSelected = selectedTask?.id === t.id;
+                return (
+                  <div
+                    key={t.id}
+                    onClick={() => handleSelectTask(t)}
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer text-start ${isSelected
+                      ? 'border-[#2563EB] dark:border-blue-500 bg-blue-50/50 dark:bg-slate-800 shadow-sm'
+                      : 'border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] hover:border-slate-300 dark:hover:border-slate-700'
+                      }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950 text-[#2563EB] dark:text-blue-400">
+                        {t.id}
+                      </span>
+                      <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> Due {t.dueDate}
+                      </span>
+                    </div>
+
+                    <h4 className="text-xs font-extrabold text-[#0F172A] dark:text-white mt-2 leading-snug">
+                      {t.title}
+                    </h4>
+
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                      {t.resolutionPolicy && t.resolutionPolicy !== 'Single' && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">
+                          {t.resolutionPolicy}
+                        </span>
+                      )}
+                      {t.claimedByUserId && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+                          Claimed: {t.claimedByUserId}
+                        </span>
+                      )}
+                      {t.onBehalfOfUserId && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
+                          On behalf of {t.onBehalfOfUserId}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-[#64748B] dark:text-slate-400">
+                      <img src={t.requesterAvatar} alt={t.requester} className="w-5 h-5 rounded-full object-cover" />
+                      <span>{t.requester} • {t.department}</span>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
-          {/* Right: Selected Task Detail Inspector + Bound SmartForm + Assignment History */}
+          {/* Right: Selected Task Detail Inspector (Fullscreen / 480px Drawer on < lg, 2-col inline on >= lg) */}
           {selectedTask && (
-            <div className="lg:col-span-2 space-y-4">
-              <div className="p-6 rounded-3xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] shadow-xs space-y-5 transition-colors text-start">
+            <>
+              {isMobileDetailOpen && (
+                <div
+                  onClick={() => setIsMobileDetailOpen(false)}
+                  className="fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs lg:hidden"
+                  aria-hidden="true"
+                />
+              )}
+              <div
+                data-testid="task-detail-panel"
+                className={`${
+                  isMobileDetailOpen
+                    ? 'fixed inset-y-0 end-0 z-40 w-full sm:w-[480px] overflow-y-auto bg-[#F1F5F9] dark:bg-[#0B0F19] p-4 shadow-2xl'
+                    : 'hidden'
+                } lg:block lg:static lg:z-auto lg:w-auto lg:p-0 lg:bg-transparent lg:dark:bg-transparent lg:shadow-none lg:col-span-2 space-y-4`}
+              >
+                <div className="flex items-center justify-between lg:hidden pb-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#475569] dark:text-slate-300">
+                    Task Detail &amp; Approval
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileDetailOpen(false)}
+                    aria-label="Close task detail panel"
+                    className="p-2 rounded-xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] text-slate-600 dark:text-slate-200 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] shadow-xs space-y-5 transition-colors text-start">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0] dark:border-[#334155]">
                   <div>
                     <span className="text-[10px] font-mono font-bold text-[#2563EB] uppercase tracking-wider bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded">
@@ -615,7 +734,7 @@ export const TaskCenterView: React.FC = () => {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div className="p-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-900/60 border border-[#E2E8F0] dark:border-slate-800">
                     <span className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 block uppercase">Requester</span>
                     <div className="flex items-center gap-2 mt-1">
@@ -708,8 +827,9 @@ export const TaskCenterView: React.FC = () => {
                     </ul>
                   )}
                 </div>
+                </div>
               </div>
-            </div>
+            </>
           )}
         </div>
       )}
@@ -717,7 +837,7 @@ export const TaskCenterView: React.FC = () => {
       {/* Decision Modal */}
       {selectedTask && selectedOutcome && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 select-none animate-fade-in text-[#0F172A] dark:text-slate-100">
-          <div className="border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col transition-colors">
+          <div className="border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] rounded-3xl w-[calc(100vw-2rem)] sm:w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col transition-colors">
             <div className="p-4 border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0F172A] flex items-center justify-between">
               <h3 className="font-extrabold text-sm text-[#0F172A] dark:text-white">
                 Log Task Decision: {selectedOutcome.label}
@@ -766,7 +886,7 @@ export const TaskCenterView: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 select-none text-[#0F172A] dark:text-slate-100">
           <form
             onSubmit={handleDelegateSubmit}
-            className="border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col"
+            className="border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] rounded-3xl w-[calc(100vw-2rem)] sm:w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col"
           >
             <div className="p-4 border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0F172A] flex items-center justify-between">
               <h3 className="font-extrabold text-sm text-[#0F172A] dark:text-white flex items-center gap-2">
@@ -836,7 +956,7 @@ export const TaskCenterView: React.FC = () => {
       {/* My Delegations (Out-of-Office) Modal */}
       {oooModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 select-none text-[#0F172A] dark:text-slate-100">
-          <div className="border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] rounded-3xl w-[calc(100vw-2rem)] sm:w-full max-w-2xl shadow-2xl overflow-y-auto flex flex-col max-h-[90vh]">
             <div className="p-4 border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0F172A] flex items-center justify-between">
               <h3 className="font-extrabold text-sm text-[#0F172A] dark:text-white flex items-center gap-2">
                 <CalendarOff className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
@@ -1000,7 +1120,7 @@ export const TaskCenterView: React.FC = () => {
           aria-label="Mes Identifiants Externes"
           className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-4 space-y-3">
+          <div className="bg-white dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-3xl shadow-2xl max-w-2xl w-[calc(100vw-2rem)] sm:w-full max-h-[90vh] overflow-y-auto p-4 space-y-3">
             <div className="flex items-center justify-between px-2">
               <span className="text-xs font-extrabold text-[#0F172A] dark:text-white">
                 Coffre personnel

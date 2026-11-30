@@ -72,7 +72,7 @@ export const SchemaSyncDiffModal: React.FC<SchemaSyncDiffModalProps> = ({
       aria-labelledby="schema-sync-diff-title"
       data-testid="schema-sync-diff-modal"
     >
-      <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
+      <div className="bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 rounded-3xl max-w-2xl w-[calc(100vw-2rem)] sm:w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-700">
           <div className="flex items-center gap-2">
             <RefreshCw className="w-5 h-5 text-blue-600" />

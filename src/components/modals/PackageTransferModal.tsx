@@ -149,7 +149,7 @@ export const PackageTransferModal: React.FC<PackageTransferModalProps> = ({
       aria-modal="true"
       aria-labelledby="pkg-modal-title"
     >
-      <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="w-[calc(100vw-2rem)] sm:w-full max-w-2xl rounded-2xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1F2937] shadow-2xl overflow-y-auto flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="p-5 border-b border-[#E2E8F0] dark:border-[#1F2937] bg-[#F8FAFC] dark:bg-[#0B0F19] flex items-center justify-between">
           <div className="flex items-center gap-3">

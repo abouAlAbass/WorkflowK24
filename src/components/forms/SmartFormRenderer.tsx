@@ -227,7 +227,7 @@ export const SmartFormRenderer: React.FC<SmartFormRendererProps> = ({
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {form.fields.map((field) => {
           const isVisible = field.type === 'section' || ruleEval.visibleFields.has(field.name);
           if (!isVisible) return null;
@@ -245,12 +245,12 @@ export const SmartFormRenderer: React.FC<SmartFormRendererProps> = ({
             field.type !== 'section' &&
             field.type !== 'repeater' &&
             field.type !== 'signature'
-              ? 'md:col-span-1'
-              : 'md:col-span-2';
+              ? 'sm:col-span-1'
+              : 'sm:col-span-2';
 
           if (field.type === 'section') {
             return (
-              <div key={field.id} className="md:col-span-2 pt-3 pb-1 border-b border-slate-200 dark:border-slate-800">
+              <div key={field.id} className="sm:col-span-2 pt-3 pb-1 border-b border-slate-200 dark:border-slate-800">
                 <h4 className="text-sm font-extrabold text-[#0F172A] dark:text-white">{field.label}</h4>
                 {field.helpText && (
                   <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-0.5">{field.helpText}</p>
@@ -339,13 +339,13 @@ export const SmartFormRenderer: React.FC<SmartFormRendererProps> = ({
       )}
 
       {!hideSubmitButton && !forceReadOnly && (
-        <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2.5">
+        <div className="sticky bottom-0 z-10 -mx-4 px-4 py-3 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:static sm:mx-0 sm:px-0 sm:py-0 sm:pt-4 sm:bg-transparent sm:dark:bg-transparent sm:backdrop-blur-none sm:flex-row sm:items-center sm:justify-end gap-2.5">
           {onSaveDraft && (
             <button
               type="button"
               disabled={isSavingDraft || isSubmitting}
               onClick={() => void handleSaveDraftClick()}
-              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#0F172A] dark:text-slate-100 text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-all"
+              className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-[#0F172A] dark:text-slate-100 text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-all"
             >
               <Save className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
               <span>{isSavingDraft ? 'Saving Draft...' : draftLabel}</span>
@@ -354,7 +354,7 @@ export const SmartFormRenderer: React.FC<SmartFormRendererProps> = ({
           <button
             type="submit"
             disabled={isSubmitting || isSavingDraft}
-            className="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-all"
+            className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50 transition-all"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>{isSubmitting ? 'Submitting...' : submitLabel}</span>
@@ -365,7 +365,7 @@ export const SmartFormRenderer: React.FC<SmartFormRendererProps> = ({
       {/* Attachment Preview Modal (PDF & Images) */}
       {previewAttachment && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl w-[calc(100vw-2rem)] sm:w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
             <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <span className="text-xs font-bold text-[#0F172A] dark:text-white truncate">
                 {previewAttachment.fileName}

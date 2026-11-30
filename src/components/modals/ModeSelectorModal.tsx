@@ -108,7 +108,7 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden flex flex-col text-slate-100">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl max-w-xl w-[calc(100vw-2rem)] sm:w-full max-h-[90vh] overflow-y-auto flex flex-col text-slate-100">
         
         {/* Header */}
         <div className="p-6 border-b border-slate-800 bg-gradient-to-r from-slate-900 via-slate-850 to-indigo-950/40">

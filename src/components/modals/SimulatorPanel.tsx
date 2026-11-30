@@ -17,7 +17,7 @@ export const SimulatorPanel: React.FC = () => {
   const activeNode = nodes.find(n => n.id === activeSimNodeId);
 
   return (
-    <div className="absolute bottom-4 left-72 right-80 mx-auto z-40 bg-white/95 dark:bg-slate-900/95 border-2 border-amber-300 dark:border-amber-700 rounded-2xl shadow-2xl backdrop-blur-md p-3.5 select-none text-[#0F172A] dark:text-slate-100 transition-colors">
+    <div className="absolute bottom-4 inset-x-3 lg:start-72 lg:end-80 mx-auto z-40 bg-white/95 dark:bg-slate-900/95 border-2 border-amber-300 dark:border-amber-700 rounded-2xl shadow-2xl backdrop-blur-md p-3.5 max-h-[45vh] overflow-y-auto select-none text-[#0F172A] dark:text-slate-100 transition-colors">
       {/* Console Header */}
       <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-2">
