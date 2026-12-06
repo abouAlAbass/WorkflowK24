@@ -5,20 +5,20 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { ThemeSelector } from '../components/header/ThemeSelector';
 import { DESIGN_THEMES, resetThemeDefaults } from '../hooks/useTheme';
 
-describe('Design Theme Presets (Corporate, Microsoft, Apple, SAP)', () => {
+describe('Design Theme Presets (Sovereign, Corporate, Microsoft, Apple, SAP)', () => {
   beforeEach(() => {
     resetThemeDefaults();
   });
 
-  it('renders ThemeSelector trigger button displaying the active design theme', () => {
+  it('renders ThemeSelector trigger button displaying the default Sovereign design theme', () => {
     render(<ThemeSelector />);
 
     const trigger = screen.getByTestId('design-theme-trigger');
     expect(trigger).toBeInTheDocument();
-    expect(trigger).toHaveAttribute('aria-label', expect.stringContaining('Corporate'));
+    expect(trigger).toHaveAttribute('aria-label', expect.stringContaining('Sovereign'));
   });
 
-  it('opens dropdown and displays all 4 design theme presets (Corporate, Microsoft, Apple, SAP)', () => {
+  it('opens dropdown and displays all 5 design theme presets (Sovereign, Corporate, Microsoft, Apple, SAP)', () => {
     render(<ThemeSelector />);
 
     const trigger = screen.getByTestId('design-theme-trigger');
@@ -83,8 +83,8 @@ describe('Design Theme Presets (Corporate, Microsoft, Apple, SAP)', () => {
       </AppLayout>
     );
 
-    // Initial theme: corporate light
-    expect(document.documentElement.getAttribute('data-design-theme')).toBe('corporate');
+    // Initial theme: sovereign light
+    expect(document.documentElement.getAttribute('data-design-theme')).toBe('sovereign');
 
     // Toggle to Dark Mode
     const darkToggle = screen.getByRole('button', { name: /Switch to (Dark|Light) Mode/i });
@@ -93,7 +93,7 @@ describe('Design Theme Presets (Corporate, Microsoft, Apple, SAP)', () => {
     });
 
     expect(document.documentElement.classList.contains('dark')).toBe(true);
-    expect(document.documentElement.getAttribute('data-design-theme')).toBe('corporate');
+    expect(document.documentElement.getAttribute('data-design-theme')).toBe('sovereign');
 
     // Switch to SAP while in dark mode
     const themeTrigger = screen.getByTestId('design-theme-trigger');

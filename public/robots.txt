@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /en
+Allow: /fr
+Allow: /ar
+Disallow: /api/
+Disallow: /login/callback
+
+Sitemap: /sitemap.xml

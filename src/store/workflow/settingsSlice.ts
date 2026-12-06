@@ -1,4 +1,5 @@
 import { getWorkflowRepository, repositoryManager } from '../../services/repositoryManager';
+import { isLandingPathname } from '../../hooks/useUrlRouter';
 import type { SettingsSlice, WorkflowSliceCreator } from './types';
 import { INITIAL_USERS } from './seedData';
 
@@ -7,7 +8,9 @@ export const createSettingsSlice: WorkflowSliceCreator<SettingsSlice> = (set) =>
   currentTab: 'dashboard',
   currentEnv: 'Development',
   appMode: repositoryManager.getMode(),
-  isModeModalOpen: !repositoryManager.isConfigured(),
+  isModeModalOpen:
+    !repositoryManager.isConfigured() &&
+    (typeof window === 'undefined' || !isLandingPathname(window.location.pathname)),
   users: INITIAL_USERS,
 
   setTheme: (theme) => set({ theme }),

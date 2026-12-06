@@ -27,6 +27,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onOpenPackageModal
   const { 
     actionItemTasks, 
     activeInstances, 
+    users,
+    savedWorkflows,
     resolveTask, 
     launchQuickWorkflow, 
     setCurrentTab,
@@ -100,14 +102,16 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onOpenPackageModal
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 select-none bg-[#F1F5F9] dark:bg-[#0B0F19]">
       {/* Top Executive Welcome Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 text-white border border-slate-800 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 sm:p-6 rounded-2xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] border-s-4 border-s-[var(--color-brand)] shadow-sm">
         <div className="space-y-1">
-          <span className="text-[11px] font-mono font-medium tracking-wider uppercase text-slate-400 bg-white/10 px-2.5 py-0.5 rounded-full">
+          <span className="text-[11px] font-mono font-medium tracking-wider uppercase text-[var(--color-accent-brass,var(--color-brand))] bg-[var(--bg-surface-elevated)] px-2.5 py-0.5 rounded-full border border-[var(--border-subtle)]">
             Executive Control Center
           </span>
-          <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-white">Welcome back, Mohamed Fetni 👋</h2>
-          <p className="text-xs text-slate-300 max-w-xl font-medium leading-relaxed">
-            You have <strong className="text-white font-semibold">{pendingCount} pending approvals</strong> requiring decision across {activeCount} active business process workflows.
+          <h2 className="ty-display text-2xl sm:text-3xl font-normal tracking-tight text-[var(--text-primary)]">
+            Welcome back, Mohamed Fetni
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)] max-w-xl font-medium leading-relaxed">
+            You have <strong className="text-[var(--text-primary)] font-semibold">{pendingCount} pending approvals</strong> requiring decision across {activeCount} active business process workflows ({users.length} users · {savedWorkflows.length} workflow definitions).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -115,17 +119,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({ onOpenPackageModal
             <button
               type="button"
               onClick={onOpenPackageModal}
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-indigo-200 border border-indigo-500/40 rounded-xl text-xs font-semibold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+              className="px-4 py-2 bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-default)] rounded-xl text-xs font-semibold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
             >
-              <Package className="w-3.5 h-3.5 text-indigo-300" />
+              <Package className="w-3.5 h-3.5 text-[var(--color-brand)]" />
               <span>Packages (.tamam.json)</span>
             </button>
           )}
           <button
             onClick={() => setCurrentTab('designer')}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
+            className="px-4 py-2 bg-[var(--color-brand)] hover:bg-[var(--color-brand-hover)] text-[var(--color-brand-fg,#FFFFFF)] rounded-xl text-xs font-semibold flex items-center gap-2 shadow-xs transition-all cursor-pointer"
           >
-            <Play className="w-3.5 h-3.5 fill-white" />
+            <Play className="w-3.5 h-3.5 fill-current" />
             <span>Open Workflow Canvas</span>
           </button>
         </div>

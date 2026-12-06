@@ -19,6 +19,7 @@ import { PackageTransferModal } from './components/modals/PackageTransferModal';
 import { ValidationModal } from './components/modals/ValidationModal';
 import { ModeSelectorModal } from './components/modals/ModeSelectorModal';
 import { LoginCallbackHandler } from './components/auth/LoginCallbackHandler';
+import { LandingPage } from './components/landing/LandingPage';
 import { useWorkflowStore } from './hooks/useWorkflowStore';
 import { useSmartFormStore } from './store/useSmartFormStore';
 import { useUrlRouter } from './hooks/useUrlRouter';
@@ -29,7 +30,7 @@ export function App() {
   const [isLoginCallback, setIsLoginCallback] = useState(
     () => typeof window !== 'undefined' && window.location.pathname === '/login/callback'
   );
-  useUrlRouter();
+  const { isLanding, navigateToWorkspace } = useUrlRouter();
   const [isJsonModalOpen, setIsJsonModalOpen] = useState(false);
   const [jsonModalTab, setJsonModalTab] = useState<'export' | 'import' | 'database'>('export');
   const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
@@ -46,10 +47,20 @@ export function App() {
   const syncForms = useSmartFormStore((state) => state.syncForms);
 
   useEffect(() => {
-    if (isLoginCallback) return;
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const shouldLock = !isLanding || isLoginCallback;
+    root.classList.toggle('workspace-scroll-lock', shouldLock);
+    return () => {
+      root.classList.remove('workspace-scroll-lock');
+    };
+  }, [isLanding, isLoginCallback]);
+
+  useEffect(() => {
+    if (isLoginCallback || isLanding) return;
     syncDataFromRepository();
     syncForms();
-  }, [isLoginCallback, syncDataFromRepository, syncForms]);
+  }, [isLoginCallback, isLanding, syncDataFromRepository, syncForms]);
 
   if (isLoginCallback) {
     return (
@@ -58,6 +69,10 @@ export function App() {
         onOpenLogin={() => openModeModal()}
       />
     );
+  }
+
+  if (isLanding) {
+    return <LandingPage onNavigateToWorkspace={navigateToWorkspace} />;
   }
 
   const handleOpenJsonModal = (tab: 'export' | 'import' | 'database' = 'export') => {

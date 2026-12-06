@@ -1,0 +1,502 @@
+import type { LandingTranslations } from './types';
+
+export const landingEn: LandingTranslations = {
+  seo: {
+    title: 'Tamam Workflow Studio | Enterprise BPM & Process Automation Platform',
+    description:
+      'Modern enterprise workflow engine, SmartForms, and system integrations. Built as a sovereign, trilingual (EN/FR/AR RTL) alternative to Nintex K2 with local DZD pricing.',
+    ogTitle: 'Tamam Workflow Studio — Enterprise Process Automation',
+    ogDescription:
+      'Design workflows, build dynamic forms, and automate approvals with native Arabic RTL, French, and English support.',
+  },
+  header: {
+    brandName: 'TAMAM',
+    brandSub: 'WORKFLOW STUDIO',
+    nav: {
+      features: 'Features',
+      howItWorks: 'How it works',
+      integrations: 'Integrations',
+      pricing: 'Pricing',
+      faq: 'FAQ',
+    },
+    viewDemo: 'View demo',
+    getStarted: 'Get started',
+    languageLabel: 'Select language',
+    themeToggleLight: 'Switch to light mode',
+    themeToggleDark: 'Switch to dark mode',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
+  },
+  hero: {
+    eyebrow: 'Sovereign Enterprise BPM · Algeria & MENA',
+    // Headline options (EN):
+    // 1. Cut approval cycles from weeks to hours—deployed on your own servers.
+    // 2. Replace costly legacy BPM with a sovereign workflow engine built for MENA.
+    // 3. Ship auditable approvals and smart forms in days, with 100% local data control.
+    headline: 'Cut approval cycles from weeks to hours—deployed on your own servers.',
+    subheadline:
+      'A sovereign alternative to Nintex K2 built for IT, operations, and transformation teams across Algeria and MENA. Visual workflows, dynamic SmartForms, human task SLAs, and native REST/SQL/AD integrations—billed in DZD.',
+    ctaDemo: 'View live demo',
+    ctaStart: 'Get started',
+    highlights: [
+      'Native Arabic (RTL), French & English',
+      'On-premise, Docker & Sovereign Cloud',
+      'Predictable DZD licensing',
+    ],
+    canvas: {
+      title: 'Purchase_Approval_v2.4',
+      statusRunning: 'Running',
+      statusApproved: 'Approved',
+      statusEscalated: 'Escalated',
+      slaTimerLabel: 'SLA',
+      slaRemaining: '03h 42m left',
+      nodes: {
+        trigger: 'Form Submitted',
+        triggerSub: 'SmartForm · CAPEX',
+        condition: 'Amount > 500k DA',
+        conditionSub: 'Decision Rule (AND)',
+        approval: 'Finance Director',
+        approvalSub: 'Task · Quorum 1/1',
+        escalate: 'CFO Escalation',
+        escalateSub: 'SLA > 24h',
+      },
+      inspector: {
+        header: 'Node Properties',
+        nodeName: 'Finance Director Approval',
+        assigneeLabel: 'Assignee Role',
+        assigneeValue: 'grp_finance_directors',
+        slaLabel: 'SLA Deadline',
+        slaValue: '24 hours · Auto-escalate',
+        escalationLabel: 'Escalation Path',
+        escalationValue: 'CFO / Deputy GM',
+        outcomesLabel: 'Outcomes',
+        approveBtn: 'Approve',
+        rejectBtn: 'Reject',
+      },
+    },
+  },
+  trust: {
+    title: 'Enterprise architecture & security built-in',
+    items: [
+      { id: 'onprem', label: 'On-Premise & Docker', detail: '100% local data residency' },
+      { id: 'sso', label: 'OIDC SSO & AD/LDAP', detail: 'Entra ID, Keycloak & MFA TOTP' },
+      { id: 'audit', label: 'RBAC & Audit Trail', detail: 'Immutable event & command logs' },
+      { id: 'encryption', label: 'Encrypted Secrets', detail: 'DataProtection & Anti-SSRF' },
+      { id: 'database', label: 'PostgreSQL & SQL Server', detail: 'Dual-DB, zero lock-in' },
+    ],
+  },
+  features: {
+    eyebrow: 'Core Platform',
+    title: 'Everything you need to model, run, and govern business processes',
+    subtitle:
+      'Four tightly integrated engines working together—from visual process orchestration to dynamic data-bound forms.',
+    items: [
+      {
+        id: 'engine',
+        tag: 'Orchestration',
+        title: 'Visual Workflow Engine',
+        description:
+          'Model complex approval chains, automated actions, and sub-processes on an interactive visual canvas with immutable versioning.',
+        bullets: [
+          'Triggers: Manual, Form, CRON schedule, HMAC Webhooks',
+          'Conditional branching (AND/OR), parallel split & join',
+          'Timers, SLA escalations, and hierarchical Stage sub-workflows',
+          'Immutable version history & real-time ViewFlow execution trace',
+        ],
+      },
+      {
+        id: 'tasks',
+        tag: 'Human Collaboration',
+        title: 'Workflow Tasks & SLAs',
+        description:
+          'Empower managers and teams with a unified Task Center featuring delegation, quorum slots, and deadline tracking.',
+        bullets: [
+          'Role, group, or dynamic user task assignments',
+          'Delegation, reassignment, claim/release & Out-of-Office rules',
+          'Automated SLA reminders and multi-level escalations',
+          'Full audit trail and optimistic concurrency protection',
+        ],
+      },
+      {
+        id: 'formBuilder',
+        tag: 'No-Code UI',
+        title: 'Drag & Drop Form Builder',
+        description:
+          'Build enterprise-grade forms in minutes using reusable controls, conditional visibility, and JSONLogic validation rules.',
+        bullets: [
+          'Rich controls: People Picker, Signature, Lookup, Repeater',
+          'Conditional show/hide, read-only, and calculated fields',
+          'Versioned form lifecycle (Draft, Published, Archived)',
+          'Responsive layout with native RTL/LTR mirroring',
+        ],
+      },
+      {
+        id: 'formEngine',
+        tag: 'Runtime',
+        title: 'Dynamic Form Engine',
+        description:
+          'Render published forms inside the Service Portal or Task Inbox with live data binding and atomic workflow submission.',
+        bullets: [
+          'Two-way SmartObject data binding & paginated lookups',
+          'Draft saving and secure attachment uploads (magic-byte check)',
+          'Atomic submission with Idempotency-Key protection',
+          'Server-side rule evaluation and sensitive data masking',
+        ],
+      },
+    ],
+  },
+  howItWorks: {
+    eyebrow: 'Methodology',
+    title: 'From process bottleneck to automated workflow in 4 steps',
+    subtitle:
+      'Deliver production processes rapidly without armies of specialized consultants.',
+    steps: [
+      {
+        step: '01',
+        title: 'Design',
+        description:
+          'Build your form with drag-and-drop fields and draw your workflow stages, conditions, and approval outcomes.',
+      },
+      {
+        step: '02',
+        title: 'Connect',
+        description:
+          'Bind SmartObjects to your existing SQL databases, REST/SOAP APIs, Active Directory, or ERP endpoints.',
+      },
+      {
+        step: '03',
+        title: 'Automate',
+        description:
+          'Publish immutable versions. Requests trigger automatically from the portal, webhooks, or CRON schedules.',
+      },
+      {
+        step: '04',
+        title: 'Monitor',
+        description:
+          'Track live instances with ViewFlow, enforce SLAs, spot bottlenecks, and export portable environment packages.',
+      },
+    ],
+  },
+  integrations: {
+    eyebrow: 'Connectivity',
+    title: 'Connect seamlessly to your existing IT landscape',
+    subtitle:
+      'Native service brokers and governed connections keep credentials encrypted and data flowing securely.',
+    items: [
+      {
+        id: 'rest',
+        name: 'REST & OpenAPI',
+        category: 'APIs',
+        description: 'Invoke external REST endpoints with SSRF protection, retries, and JSONPath extraction.',
+      },
+      {
+        id: 'soap',
+        name: 'SOAP / XML Services',
+        category: 'Legacy & Enterprise',
+        description: 'Integrate with legacy banking, telecom, and government SOAP/XML web services.',
+      },
+      {
+        id: 'webhooks',
+        name: 'HMAC Webhooks',
+        category: 'Event-Driven',
+        description: 'Trigger workflows from external apps with HMAC-SHA256 signature verification & anti-replay.',
+      },
+      {
+        id: 'sql',
+        name: 'SQL Server & PostgreSQL',
+        category: 'Databases',
+        description: 'Native database brokers with schema discovery, read/write guards, and SmartObject mapping.',
+      },
+      {
+        id: 'directory',
+        name: 'AD / LDAP & OIDC SSO',
+        category: 'Identity',
+        description: 'Authenticate via Entra ID, Keycloak, or AD/LDAP with OAuth2 On-Behalf-Of token exchange.',
+      },
+      {
+        id: 'smtp',
+        name: 'SMTP & Notifications',
+        category: 'Messaging',
+        description: 'Send templated HTML email notifications, reminders, and SLA escalation alerts.',
+      },
+      {
+        id: 'erp',
+        name: 'ERP, CRM & SharePoint',
+        category: 'Business Apps',
+        description: 'Sync approvals with SAP, Odoo, Dynamics, or SharePoint lists via governed connectors.',
+      },
+      {
+        id: 'packages',
+        name: 'Environment Packages',
+        category: 'DevOps',
+        description: 'Promote workflows, forms, and SmartObjects across Dev, Staging, and Prod with SHA-256 manifests.',
+      },
+    ],
+  },
+  comparison: {
+    eyebrow: 'Positioning',
+    title: 'Tamam Workflow Studio vs. Nintex K2',
+    subtitle:
+      'A factual comparison focused on architecture, localization, and operational fit for MENA and sovereign enterprises.',
+    disclaimer:
+      'Note: Product capabilities for third-party software depend on edition and licensing agreement. Verify specific Nintex K2 contract terms with your vendor.',
+    columns: {
+      criterion: 'Criterion',
+      tamam: 'Tamam Workflow Studio',
+      k2: 'Nintex K2',
+    },
+    rows: [
+      {
+        criterion: 'Local DZD Pricing & Contracting',
+        tamam: 'Predictable local pricing in DZD with transparent tiers',
+        k2: 'Typically billed in USD/EUR via international licensing',
+      },
+      {
+        criterion: 'Arabic (RTL), French & English UI',
+        tamam: 'Native trilingual UI with full RTL mirroring out of the box',
+        k2: 'Primarily English-centric; RTL often requires custom styling',
+      },
+      {
+        criterion: 'Deployment & Data Sovereignty',
+        tamam: 'On-premise (Docker / IIS / Linux) or sovereign private cloud',
+        k2: 'Cloud-first push; on-premise footprints require heavier infra',
+      },
+      {
+        criterion: 'Database Support',
+        tamam: 'Native PostgreSQL (license-free) and Microsoft SQL Server',
+        k2: 'Tied to Microsoft SQL Server ecosystem',
+      },
+      {
+        criterion: 'Evaluation & Onboarding',
+        tamam: 'Instant browser Demo mode + lightweight Dev/Staging/Prod packages',
+        k2: 'Requires dedicated server provisioning & specialist setup',
+      },
+      {
+        criterion: 'Local Support & Proximity',
+        tamam: 'Regional engineering support in Algeria / MENA timezones',
+        k2: 'Global partner network; local direct coverage varies by country',
+      },
+    ],
+  },
+  pricing: {
+    eyebrow: 'Transparent Pricing in DZD',
+    title: 'Simple licensing built for local budgets',
+    subtitle:
+      'No hidden per-connector surcharges. Choose monthly flexibility or save with annual billing.',
+    monthly: 'Monthly',
+    annual: 'Annual',
+    saveLabel: 'Save',
+    perMonth: '/ month',
+    billedAnnually: 'Billed annually',
+    contactUs: 'Contact us',
+    freePlaceholderNote: 'Pricing finalized during scoping',
+    plans: [
+      {
+        id: 'starter',
+        name: 'Starter',
+        description: 'For departments & growing teams digitizing their first core approval workflows.',
+        cta: 'Start with Starter',
+        features: [
+          'Visual Workflow Designer & SmartForms',
+          'Task Center with delegation & reminders',
+          'REST API, Webhooks & SMTP connectors',
+          'PostgreSQL or SQL Server deployment',
+          'Native EN / FR / AR (RTL) interface',
+        ],
+      },
+      {
+        id: 'pro',
+        name: 'Professional',
+        badge: 'Most Popular',
+        highlighted: true,
+        description: 'For mid-to-large organizations automating cross-department processes with SLAs.',
+        cta: 'Get Professional',
+        features: [
+          'Everything in Starter, unlimited workflows',
+          'SmartObjects & SQL/SharePoint/REST brokers',
+          'SLA escalations, quorum slots & OOO rules',
+          'Environment packages (Dev → Staging → Prod)',
+          'OIDC SSO & MFA TOTP enforcement',
+        ],
+      },
+      {
+        id: 'enterprise',
+        name: 'Enterprise',
+        description: 'For banks, telecoms, and public sector entities requiring sovereignty & dedicated SLAs.',
+        cta: 'Request custom quote',
+        features: [
+          'Everything in Professional, unlimited scale',
+          'On-premise / air-gapped sovereign deployment',
+          'Custom ERP/SOAP brokers & white-label themes',
+          'Dedicated regional support & migration pack',
+          'Custom SLA & security audit documentation',
+        ],
+      },
+    ],
+    comparisonTitle: 'Plan feature comparison',
+    comparisonHeaders: {
+      feature: 'Capability',
+      starter: 'Starter',
+      pro: 'Professional',
+      enterprise: 'Enterprise',
+    },
+    comparisonRows: [
+      { feature: 'Visual Workflow & Form Designers', starter: 'Included', pro: 'Included', enterprise: 'Included' },
+      { feature: 'Trilingual EN / FR / AR (RTL)', starter: 'Included', pro: 'Included', enterprise: 'Included' },
+      { feature: 'PostgreSQL & SQL Server Support', starter: 'Single DB', pro: 'Full', enterprise: 'Full + HA' },
+      { feature: 'SLA Escalations & Delegation Rules', starter: 'Basic', pro: 'Full', enterprise: 'Full' },
+      { feature: 'OIDC SSO & OAuth2 OBO', starter: '—', pro: 'Included', enterprise: 'Included' },
+      { feature: 'On-Premise Air-Gapped & Support SLA', starter: 'Standard', pro: 'Priority', enterprise: 'Dedicated' },
+    ],
+    pricingFaqTitle: 'Pricing questions',
+    pricingFaqItems: [
+      {
+        question: 'Can we deploy on-premise in our own datacenter in Algeria?',
+        answer:
+          'Yes. Tamam Workflow Studio runs on Docker, Linux, or Windows Server with PostgreSQL or SQL Server, keeping 100% of your process data inside your infrastructure.',
+      },
+      {
+        question: 'Are connectors billed separately?',
+        answer:
+          'No. Built-in REST, SOAP, Webhook, SMTP, and database brokers are included in your plan without per-execution surcharges.',
+      },
+    ],
+  },
+  useCases: {
+    eyebrow: 'Enterprise Use Cases',
+    title: 'Built for high-impact operational workflows',
+    subtitle:
+      'Replace scattered emails, paper sign-offs, and Excel trackers with auditable digital processes.',
+    items: [
+      {
+        id: 'leave',
+        sector: 'HR & Operations',
+        title: 'Leave & Expense Approvals',
+        description: 'Multi-level manager sign-off, automatic balance checks, delegation during absence, and payroll export.',
+      },
+      {
+        id: 'purchase',
+        sector: 'Finance & Procurement',
+        title: 'Purchase Requests (CAPEX/OPEX)',
+        description: 'Budget-threshold routing, parallel finance & technical reviews, and ERP purchase order creation.',
+      },
+      {
+        id: 'onboarding',
+        sector: 'HR & IT',
+        title: 'Employee & Contractor Onboarding',
+        description: 'Coordinate HR paperwork, Active Directory provisioning, badge access, and equipment delivery.',
+      },
+      {
+        id: 'incident',
+        sector: 'IT & Quality',
+        title: 'Incident & Change Management',
+        description: 'Structured triage, SLA timers, escalation alerts, and root-cause audit logs.',
+      },
+      {
+        id: 'documents',
+        sector: 'Public Sector & Legal',
+        title: 'Document & Contract Validation',
+        description: 'Versioned attachments, electronic signature capture, and traceable approval trails.',
+      },
+    ],
+    testimonialsTitle: 'Customer stories & pilot feedback',
+    testimonialsBadge: 'Placeholder quotes — pending pilot validation',
+    testimonials: [
+      {
+        quote:
+          'Having a workflow platform that natively supports both French and Arabic RTL in the same organization removes a major adoption barrier for our regional teams.',
+        author: 'IT Transformation Lead',
+        role: 'Placeholder Profile',
+        organization: 'Public Administration Sector (Algeria)',
+      },
+      {
+        quote:
+          'Deploying on PostgreSQL inside our own datacenter while keeping REST integration simple allowed us to modernize approvals without cloud lock-in.',
+        author: 'Enterprise Architect',
+        role: 'Placeholder Profile',
+        organization: 'Financial Services (MENA)',
+      },
+      {
+        quote:
+          'The visual designer and reusable SmartForms cut our process delivery time from weeks of custom code to a few days.',
+        author: 'Operations Director',
+        role: 'Placeholder Profile',
+        organization: 'Telecom & Industry',
+      },
+    ],
+  },
+  faq: {
+    eyebrow: 'FAQ',
+    title: 'Frequently asked questions',
+    subtitle: 'Everything IT and operations teams ask before starting a pilot.',
+    items: [
+      {
+        question: 'How does Tamam compare to Nintex K2 for existing K2 teams?',
+        answer:
+          'Tamam shares familiar concepts—visual workflows, SmartObjects, SmartForms, and a unified Task Center—so K2 architects feel at home immediately while gaining a modern .NET 10 + React stack, PostgreSQL support, and native Arabic RTL.',
+      },
+      {
+        question: 'Can we try the platform without installing anything?',
+        answer:
+          'Yes. Click "View live demo" to launch the interactive Workflow Designer and SmartForms directly in your browser using Demo mode.',
+      },
+      {
+        question: 'What databases and identity providers are supported?',
+        answer:
+          'Tamam runs natively on PostgreSQL and Microsoft SQL Server. Authentication supports local PBKDF2 + TOTP MFA as well as external OIDC providers (Microsoft Entra ID, Keycloak, ADFS).',
+      },
+      {
+        question: 'How does Arabic RTL work?',
+        answer:
+          'Switching to Arabic automatically updates the document direction to RTL, mirrors layouts and navigation, loads optimized Arabic typography (Cairo & Tajawal), and adapts form rendering.',
+      },
+      {
+        question: 'How are workflows promoted from Development to Production?',
+        answer:
+          'You can export portable .tamam.json environment packages signed with SHA-256 (excluding secrets) and run a dry-run validation before importing into Staging or Production.',
+      },
+      {
+        question: 'Do you offer migration assistance from legacy BPM tools?',
+        answer:
+          'Yes. We provide structured scoping and pilot programs to audit your existing approval workflows and migrate priority processes.',
+      },
+    ],
+  },
+  footer: {
+    ctaTitle: 'Ready to modernize your enterprise workflows?',
+    ctaSubtitle:
+      'Explore the interactive studio in seconds or sign in to your workspace.',
+    ctaDemo: 'View live demo',
+    ctaStart: 'Access platform',
+    brandDesc:
+      'Enterprise BPM, SmartForms, and process automation platform—sovereign, trilingual, and built for modern organizations.',
+    columns: {
+      product: {
+        title: 'Platform',
+        links: [
+          { label: 'Workflow Engine', href: '#features' },
+          { label: 'Form Builder', href: '#features' },
+          { label: 'Integrations', href: '#integrations' },
+          { label: 'Pricing (DZD)', href: '#pricing' },
+        ],
+      },
+      resources: {
+        title: 'Resources',
+        links: [
+          { label: 'Live Demo', href: '__DEMO_URL__' },
+          { label: 'Documentation (Soon)', href: '__DOCS_URL__' },
+          { label: 'FAQ', href: '#faq' },
+          { label: 'Contact Sales', href: '__CONTACT_URL__' },
+        ],
+      },
+      legal: {
+        title: 'Legal',
+        links: [
+          { label: 'Terms of Service (Placeholder)', href: '__TERMS_URL__' },
+          { label: 'Privacy Policy (Placeholder)', href: '__PRIVACY_URL__' },
+        ],
+      },
+    },
+    copyright: '© 2026 Tamam Workflow Studio. All rights reserved.',
+  },
+};

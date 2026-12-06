@@ -3,7 +3,7 @@ import type { SupportedLanguage, Direction } from '../i18n/translations';
 import { translations } from '../i18n/translations';
 
 export type Theme = 'light' | 'dark';
-export type DesignTheme = 'corporate' | 'microsoft' | 'apple' | 'sap';
+export type DesignTheme = 'sovereign' | 'corporate' | 'microsoft' | 'apple' | 'sap';
 
 export interface DesignThemeOption {
   id: DesignTheme;
@@ -17,6 +17,16 @@ export interface DesignThemeOption {
 }
 
 export const DESIGN_THEMES: DesignThemeOption[] = [
+  {
+    id: 'sovereign',
+    name: 'Sovereign Editorial',
+    brand: 'Cedar & Brass',
+    fontFamily: "'Plus Jakarta Sans', 'IBM Plex Sans', system-ui, sans-serif",
+    fontLabel: 'Instrument Serif / Plus Jakarta',
+    lightPrimary: '#0F4C3A',
+    darkPrimary: '#2DD4A0',
+    description: 'Limestone & obsidian cedar with Instrument Serif display titles and brass accents.'
+  },
   {
     id: 'corporate',
     name: 'Corporate Enterprise',
@@ -63,6 +73,45 @@ const THEME_KEY = 'tamam_theme';
 const DESIGN_THEME_KEY = 'tamam_design_theme';
 const LANG_KEY = 'tamam_language';
 const DIR_KEY = 'tamam_direction';
+let arabicFontsLoaded = false;
+
+export function detectBrowserLanguage(): SupportedLanguage {
+  if (typeof navigator === 'undefined') return 'en';
+  const candidates = Array.isArray(navigator.languages) && navigator.languages.length > 0
+    ? navigator.languages
+    : [navigator.language];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const normalized = raw.toLowerCase();
+    if (normalized.startsWith('ar')) return 'ar';
+    if (normalized.startsWith('fr')) return 'fr';
+    if (normalized.startsWith('en')) return 'en';
+  }
+  return 'en';
+}
+
+export function resolveInitialLanguage(): SupportedLanguage {
+  try {
+    const stored = localStorage.getItem(LANG_KEY);
+    if (stored === 'en' || stored === 'fr' || stored === 'ar') return stored as SupportedLanguage;
+  } catch {
+    // ignore
+  }
+  return detectBrowserLanguage();
+}
+
+function ensureArabicFontsLoaded(lang: SupportedLanguage): void {
+  if (lang !== 'ar' || arabicFontsLoaded || typeof document === 'undefined') return;
+  arabicFontsLoaded = true;
+  void Promise.all([
+    import('@fontsource/amiri/700.css'),
+    import('@fontsource/ibm-plex-sans-arabic/400.css'),
+    import('@fontsource/ibm-plex-sans-arabic/600.css'),
+    import('@fontsource/ibm-plex-sans-arabic/700.css'),
+  ]).catch(() => {
+    arabicFontsLoaded = false;
+  });
+}
 
 let globalTheme: Theme = (() => {
   try {
@@ -71,30 +120,28 @@ let globalTheme: Theme = (() => {
   } catch {
     // ignore
   }
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
 })();
 
 let globalDesignTheme: DesignTheme = (() => {
   try {
     const stored = localStorage.getItem(DESIGN_THEME_KEY);
-    if (stored === 'corporate' || stored === 'microsoft' || stored === 'apple' || stored === 'sap') {
+    if (
+      stored === 'sovereign' ||
+      stored === 'corporate' ||
+      stored === 'microsoft' ||
+      stored === 'apple' ||
+      stored === 'sap'
+    ) {
       return stored as DesignTheme;
     }
   } catch {
     // ignore
   }
-  return 'corporate';
+  return 'sovereign';
 })();
 
-let globalLanguage: SupportedLanguage = (() => {
-  try {
-    const stored = localStorage.getItem(LANG_KEY);
-    if (stored === 'en' || stored === 'fr' || stored === 'ar') return stored as SupportedLanguage;
-  } catch {
-    // ignore
-  }
-  return 'en';
-})();
+let globalLanguage: SupportedLanguage = resolveInitialLanguage();
 
 let globalDirection: Direction = (() => {
   try {
@@ -118,13 +165,14 @@ function syncDOM() {
     }
     root.setAttribute('dir', globalDirection);
     root.setAttribute('lang', globalLanguage);
+    ensureArabicFontsLoaded(globalLanguage);
     root.setAttribute('data-design-theme', globalDesignTheme);
-    root.classList.remove('theme-corporate', 'theme-microsoft', 'theme-apple', 'theme-sap');
+    root.classList.remove('theme-sovereign', 'theme-corporate', 'theme-microsoft', 'theme-apple', 'theme-sap');
     root.classList.add(`theme-${globalDesignTheme}`);
 
     if (document.body) {
       document.body.setAttribute('data-design-theme', globalDesignTheme);
-      document.body.classList.remove('theme-corporate', 'theme-microsoft', 'theme-apple', 'theme-sap');
+      document.body.classList.remove('theme-sovereign', 'theme-corporate', 'theme-microsoft', 'theme-apple', 'theme-sap');
       document.body.classList.add(`theme-${globalDesignTheme}`);
     }
   }
@@ -219,7 +267,7 @@ export function useTheme() {
 
 export function resetThemeDefaults() {
   globalTheme = 'light';
-  globalDesignTheme = 'corporate';
+  globalDesignTheme = 'sovereign';
   globalLanguage = 'en';
   globalDirection = 'ltr';
   try {

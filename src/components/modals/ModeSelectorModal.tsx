@@ -8,12 +8,14 @@ import { useWorkflowStore } from '../../store/useWorkflowStore';
 interface ModeSelectorModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onApplied?: () => void;
   canDismiss?: boolean;
 }
 
 export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
   isOpen,
   onClose,
+  onApplied,
   canDismiss = true
 }) => {
   const [selectedMode, setSelectedMode] = useState<AppMode>(repositoryManager.getMode());
@@ -99,6 +101,7 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
 
       await syncData();
       onClose();
+      onApplied?.();
     } catch (err: any) {
       setErrorMessage(err.message || 'Failed to authenticate or connect to API.');
     } finally {

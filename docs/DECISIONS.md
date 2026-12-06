@@ -47,3 +47,13 @@ This log records architectural decisions, assumptions, and alignments made durin
 - **Rationale**: Matches the frontend's visual composite Stage sub-process designer and allows recursive hierarchical workflow execution.
 - **Date**: 2026-10-17
 
+## ADR-011: Public Landing Page & Workspace Routing Split
+- **Decision**: Serve the public marketing landing page at `/` (with `/home` redirecting via `replaceState` to `/`, and `/en`, `/fr`, `/ar` setting the active language + RTL/LTR direction). Move the workspace entry point explicitly to `/dashboard` (with `/app` redirecting via `replaceState` to `/dashboard`), and suppress automatic opening of `ModeSelectorModal` on landing routes.
+- **Rationale**: Separates public acquisition/SEO (`hreflang`, canonical `/`, JSON-LD, `sitemap.xml`) from the authenticated/demo BPM Studio while preserving all existing deep links (`/designer/:key`, `/tasks/:id`, `/instances/:id`, `/login/callback`).
+- **Date**: 2026-12-06
+
+## ADR-012: Sovereign Editorial Art Direction & Unified Brand System
+- **Decision**: Adopt **Sovereign Editorial** (`sovereign`) as the default preset for new visitors (Light Mode default), keeping `corporate`, `microsoft`, `apple`, and `sap` selectable. Unify landing `--ld-*` tokens with app semantic tokens (`--bg-app`, `--bg-surface`, `--color-brand`, `--color-accent-brass`, `--font-mono`) and apply the typography split (`Instrument Serif` / `IBM Plex Sans Arabic` Bold for display headings; `Plus Jakarta Sans` / `IBM Plex Sans Arabic` for dense UI/tables/forms; `JetBrains Mono` for IDs/SLAs/logs; `Amiri` for short Arabic calligraphic accents).
+- **Rationale**: Eliminates visual drift between the public landing page and the BPM Studio, ensures seamless transition from `/` to `/dashboard`, and preserves legibility in dense tables and forms.
+- **Date**: 2026-12-06
+

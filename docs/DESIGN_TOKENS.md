@@ -69,3 +69,29 @@ In accordance with Fix #10:
 - Use `padding-inline-start` / `padding-inline-end` instead of `padding-left` / `padding-right`.
 - Use `inset-inline` instead of `left` / `right` when absolute positioning is required.
 - Set layout direction switchable via root `dir="ltr"` or `dir="rtl"`.
+
+---
+
+## 6. Unified Sovereign Editorial Brand System (`[data-design-theme="sovereign"]` & `--ld-*`)
+
+`sovereign` is the default preset for new visitors (Light Mode default), while `corporate`, `microsoft`, `apple`, and `sap` remain selectable. Landing `--ld-*` tokens alias the active app semantic tokens so landing and workspace share one unified brand system:
+
+| Token Name | Light Mode | Dark Mode | Semantic Role |
+| :--- | :--- | :--- | :--- |
+| `--bg-app` / `--ld-bg` | `#F7F4EE` | `#0C1110` | Warm limestone / obsidian cedar page canvas |
+| `--bg-surface` / `--ld-surface` | `#FFFFFF` | `#141B19` | Primary elevated card/control surface |
+| `--bg-surface-elevated` / `--ld-surface-elevated` | `#EFECE4` | `#1C2623` | Subtle hover / secondary surface |
+| `--text-primary` / `--ld-ink` | `#14181C` | `#F4F1EA` | Primary editorial headline & body ink |
+| `--text-secondary` / `--ld-ink-muted` | `#4A525D` | `#A3AEA9` | Secondary copy & navigation labels |
+| `--color-brand` / `--ld-accent` | `#0F4C3A` | `#2DD4A0` | Primary cedar emerald / jade action color |
+| `--color-brand-fg` / `--ld-accent-fg` | `#FFFFFF` | `#061A14` | Foreground text on `--color-brand` |
+| `--color-accent-brass` / `--ld-brass` | `#9A6B16` | `#E2B45A` | Restrained brass eyebrow & SLA highlight |
+| `--border-subtle` / `--ld-border` | `#DED8CC` | `#25322E` | 1px structural hairline borders |
+| `--ld-canvas-bg` | `#0C1110` | `#0C1110` | Product reveal obsidian canvas background |
+| `--ld-canvas-jade` | `#2DD4A0` | `#2DD4A0` | Approved / active node status |
+| `--ld-canvas-brass` | `#E2B45A` | `#E2B45A` | Traveling token, SLA timer & escalation accent |
+
+### Typography Split (Sovereign Editorial)
+- **Display Headings (`.ty-display`, page titles, dashboard welcome banner, empty states)**: `'Instrument Serif'` (Latin) / `'IBM Plex Sans Arabic'` Bold (Arabic, chosen for crisp 375px–1440px legibility; `'Amiri'` reserved for short calligraphic accents/brand mark).
+- **Dense UI, Tables & Forms (`--theme-font-family`)**: `'Plus Jakarta Sans', 'IBM Plex Sans'` (Latin) / `'IBM Plex Sans Arabic'` (Arabic).
+- **IDs, SLAs & Logs (`--font-mono`)**: `'JetBrains Mono', 'IBM Plex Mono'`.

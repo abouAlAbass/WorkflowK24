@@ -1,0 +1,126 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { resolvePathname, isLandingPathname } from '../hooks/useUrlRouter';
+import { detectBrowserLanguage, resolveInitialLanguage, resetThemeDefaults } from '../hooks/useTheme';
+import { formatDzdPrice, getDiscountedMonthlyPrice } from '../config/landingConfig';
+import { LandingPage } from '../components/landing/LandingPage';
+import { App } from '../App';
+
+describe('Landing Routing, i18n, Pricing & Modal Suppression', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    resetThemeDefaults();
+    window.history.replaceState({}, '', '/');
+  });
+
+  it('resolves landing, alias, localized, and workspace routes accurately', () => {
+    expect(resolvePathname('/')).toEqual({ isLanding: true });
+    expect(resolvePathname('/home')).toEqual({ isLanding: true, redirectTo: '/' });
+    expect(resolvePathname('/en')).toEqual({ isLanding: true, localizedLang: 'en' });
+    expect(resolvePathname('/fr')).toEqual({ isLanding: true, localizedLang: 'fr' });
+    expect(resolvePathname('/ar')).toEqual({ isLanding: true, localizedLang: 'ar' });
+    expect(resolvePathname('/app')).toEqual({
+      isLanding: false,
+      tab: 'dashboard',
+      redirectTo: '/dashboard',
+    });
+    expect(resolvePathname('/dashboard')).toEqual({
+      isLanding: false,
+      tab: 'dashboard',
+      entityId: undefined,
+    });
+    expect(resolvePathname('/designer/wf-123')).toEqual({
+      isLanding: false,
+      tab: 'designer',
+      entityId: 'wf-123',
+    });
+
+    expect(isLandingPathname('/')).toBe(true);
+    expect(isLandingPathname('/home')).toBe(true);
+    expect(isLandingPathname('/ar')).toBe(true);
+    expect(isLandingPathname('/dashboard')).toBe(false);
+    expect(isLandingPathname('/app')).toBe(false);
+  });
+
+  it('detects browser language without overriding saved localStorage preference', () => {
+    const langSpy = vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['ar-DZ', 'fr-FR']);
+    expect(detectBrowserLanguage()).toBe('ar');
+    expect(resolveInitialLanguage()).toBe('ar');
+
+    localStorage.setItem('tamam_language', 'fr');
+    expect(resolveInitialLanguage()).toBe('fr');
+    langSpy.mockRestore();
+  });
+
+  it('formats DZD prices per locale with Latin digits for Arabic and applies discount', () => {
+    expect(formatDzdPrice(5000, 'en')).toBe('5,000 DZD');
+    expect(formatDzdPrice(5000, 'fr')).toBe('5 000 DA');
+    expect(formatDzdPrice(5000, 'ar')).toBe('5.000 د.ج');
+    expect(getDiscountedMonthlyPrice(10000, 20)).toBe(8000);
+  });
+
+  it('renders LandingPage on / without auto-opening ModeSelectorModal', () => {
+    window.history.replaceState({}, '', '/');
+    render(<App />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('redirects /home to / and /ar sets Arabic RTL direction', () => {
+    window.history.replaceState({}, '', '/home');
+    render(<App />);
+    expect(window.location.pathname).toBe('/');
+
+    window.history.replaceState({}, '', '/ar');
+    render(<App />);
+    expect(document.documentElement.getAttribute('lang')).toBe('ar');
+    expect(document.documentElement.getAttribute('dir')).toBe('rtl');
+  });
+
+  it('switches languages in LandingPage and updates dir and copy', () => {
+    const onNavigate = vi.fn();
+    const { container } = render(<LandingPage onNavigateToWorkspace={onNavigate} />);
+
+    // Switch to French
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+    expect(container.firstChild).toHaveAttribute('dir', 'ltr');
+    expect(screen.getByText(/Divisez vos délais de validation par 4/i)).toBeInTheDocument();
+
+    // Switch to Arabic and verify active locale appears first in language switcher
+    fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
+    expect(container.firstChild).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByText(/قلّص آجال الموافقات من أسابيع إلى ساعات/i)).toBeInTheDocument();
+
+    const langGroup = screen.getByRole('group', { name: /اختر اللغة/i });
+    const langButtons = langGroup.querySelectorAll('button');
+    expect(langButtons[0]).toHaveTextContent('AR');
+  });
+
+  it('opens Demo Dashboard on View demo click and opens Runtime/Login modal on Get started click', () => {
+    const onNavigate = vi.fn();
+    render(<LandingPage onNavigateToWorkspace={onNavigate} />);
+
+    // Clicking View live demo goes directly to dashboard in demo mode
+    fireEvent.click(screen.getAllByRole('button', { name: /View live demo/i })[0]);
+    expect(onNavigate).toHaveBeenCalledWith('dashboard');
+
+    // Clicking Get started opens the Runtime & Login modal right on the landing page
+    fireEvent.click(screen.getAllByRole('button', { name: /Get started/i })[0]);
+    expect(screen.getByText(/Select Runtime Mode/i)).toBeInTheDocument();
+  });
+
+  it('scopes workspace-scroll-lock class to workspace routes and removes it on landing routes', () => {
+    window.history.replaceState({}, '', '/');
+    const { unmount } = render(<App />);
+    expect(document.documentElement.classList.contains('workspace-scroll-lock')).toBe(false);
+    unmount();
+
+    window.history.replaceState({}, '', '/dashboard');
+    const workspaceRender = render(<App />);
+    expect(document.documentElement.classList.contains('workspace-scroll-lock')).toBe(true);
+    workspaceRender.unmount();
+    expect(document.documentElement.classList.contains('workspace-scroll-lock')).toBe(false);
+  });
+});

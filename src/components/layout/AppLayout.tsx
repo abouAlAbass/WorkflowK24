@@ -208,22 +208,41 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             <Menu className="w-5 h-5" />
           </button>
 
-          <div className="p-2 rounded-xl bg-slate-900 dark:bg-blue-600 text-white shadow-xs flex items-center justify-center shrink-0">
-            <Workflow className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm ty-logo-name text-[#0F172A] dark:text-white truncate">
-                {t.common.appName} <span className="ty-logo-studio hidden sm:inline">{t.common.studioName}</span>
-              </h1>
-              <span className="hidden sm:inline-flex ty-badge num-tabular rounded-full bg-slate-100 dark:bg-slate-800 text-[#475569] dark:text-slate-300 border border-slate-200 dark:border-slate-700 shrink-0">
-                {t.common.version}
-              </span>
+          <button
+            type="button"
+            onClick={() => setCurrentTab('dashboard')}
+            className="flex items-center gap-2.5 sm:gap-3 min-w-0 text-start cursor-pointer rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]"
+            aria-label={t.nav.dashboard}
+          >
+            <div
+              aria-hidden="true"
+              className="w-9 h-9 border border-[var(--color-brand)] text-[var(--color-brand)] bg-[var(--color-brand-subtle)] flex items-center justify-center shrink-0 text-lg font-bold"
+              style={{
+                fontFamily:
+                  language === 'ar'
+                    ? 'var(--theme-font-arabic-accent, Amiri, serif)'
+                    : 'var(--theme-font-display, "Instrument Serif", serif)',
+              }}
+            >
+              {language === 'ar' ? 'ت' : 'T'}
             </div>
-            <p className="ty-logo-sub hidden sm:block truncate">
-              {t.common.tagline}
-            </p>
-          </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm ty-logo-name text-[var(--text-primary)] truncate">
+                  {t.common.appName}{' '}
+                  <span className="ty-logo-studio text-[var(--color-accent-brass,var(--color-brand))] hidden sm:inline">
+                    {t.common.studioName}
+                  </span>
+                </h1>
+                <span className="hidden sm:inline-flex ty-badge num-tabular rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] shrink-0">
+                  {t.common.version}
+                </span>
+              </div>
+              <p className="ty-logo-sub hidden sm:block truncate">
+                {t.common.tagline}
+              </p>
+            </div>
+          </button>
         </div>
 
         {/* Center Global Search (WCAG AA Compliant contrast) */}

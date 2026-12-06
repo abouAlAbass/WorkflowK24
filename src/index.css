@@ -1,10 +1,109 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'IBM Plex Sans', 'Cairo', 'Tajawal', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html[lang="ar"] body {
+  --theme-font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+/* ========================================================
+   LANDING THEME: SOVEREIGN EDITORIAL (Light & Dark AA)
+   ======================================================== */
+[data-landing-theme="sovereign-editorial"] {
+  --ld-bg: var(--bg-app, #F7F4EE);
+  --ld-surface: var(--bg-surface, #FFFFFF);
+  --ld-surface-elevated: var(--bg-surface-elevated, #EFECE4);
+  --ld-ink: var(--text-primary, #14181C);
+  --ld-ink-muted: var(--text-secondary, #4A525D);
+  --ld-accent: var(--color-brand, #0F4C3A);
+  --ld-accent-hover: var(--color-brand-hover, #0B3A2C);
+  --ld-accent-fg: var(--color-brand-fg, #FFFFFF);
+  --ld-brass: var(--color-accent-brass, #9A6B16);
+  --ld-border: var(--border-subtle, #DED8CC);
+
+  --ld-canvas-bg: #0C1110;
+  --ld-canvas-surface: #141B19;
+  --ld-canvas-panel: #101715;
+  --ld-canvas-border: #25322E;
+  --ld-canvas-ink: #F4F1EA;
+  --ld-canvas-muted: #94A39D;
+  --ld-canvas-jade: #2DD4A0;
+  --ld-canvas-jade-bg: rgba(45, 212, 160, 0.14);
+  --ld-canvas-brass: #E2B45A;
+  --ld-canvas-brass-bg: rgba(226, 180, 90, 0.16);
+  --ld-canvas-dot: rgba(226, 180, 90, 0.16);
+
+  --ld-font-display: 'Instrument Serif', Georgia, serif;
+  --ld-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ld-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ld-font-arabic-display: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --ld-font-arabic-accent: 'Amiri', Georgia, serif;
+}
+
+.dark [data-landing-theme="sovereign-editorial"],
+[data-landing-theme="sovereign-editorial"].dark {
+  --ld-bg: #0C1110;
+  --ld-surface: #141B19;
+  --ld-surface-elevated: #1C2623;
+  --ld-ink: #F4F1EA;
+  --ld-ink-muted: #A3AEA9;
+  --ld-accent: #2DD4A0;
+  --ld-accent-hover: #4CE0B3;
+  --ld-accent-fg: #061A14;
+  --ld-brass: #E2B45A;
+  --ld-border: #25322E;
+}
+
+html[lang="ar"] [data-landing-theme="sovereign-editorial"] {
+  --ld-font-display: var(--ld-font-arabic-display);
+  --ld-font-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+@keyframes ldTokenTravel {
+  0% { transform: translateX(-16px); opacity: 0.2; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateX(calc(100% + 16px)); opacity: 0.2; }
+}
+
+@keyframes ldNodePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(226, 180, 90, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(226, 180, 90, 0.22); }
+}
+
+.ld-token-runner {
+  animation: ldTokenTravel 3.6s linear infinite;
+}
+
+.ld-node-active {
+  animation: ldNodePulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-token-runner,
+  .ld-node-active {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 :root {
@@ -144,8 +243,86 @@
    THEME PRESET 1: CORPORATE ENTERPRISE (Default)
    ======================================================== */
 /* ========================================================
-   THEME PRESET 1: CORPORATE ENTERPRISE (Default)
-   Plus Jakarta Sans, Royal Blue #2563EB, Executive Slate
+   THEME PRESET 0: SOVEREIGN EDITORIAL (Default)
+   Instrument Serif display, Plus Jakarta Sans UI, Cedar #0F4C3A & Brass #9A6B16
+   ======================================================== */
+[data-design-theme="sovereign"] {
+  --theme-font-family: 'Plus Jakarta Sans', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --theme-font-display: 'Instrument Serif', Georgia, serif;
+  --theme-font-arabic-accent: 'Amiri', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+  --theme-radius-card: 0.75rem;
+  --theme-radius-btn: 0.5rem;
+  --color-brand: #0F4C3A;
+  --color-brand-hover: #0B3A2C;
+  --color-brand-subtle: #E7F3EE;
+  --color-brand-fg: #FFFFFF;
+  --color-accent-brass: #9A6B16;
+  --color-accent-brass-subtle: #FBF5E8;
+  --color-success: #0F6B4E;
+  --color-success-subtle: #E7F6F0;
+  --color-warning: #9A6B16;
+  --color-warning-subtle: #FEF7E6;
+  --color-danger: #B91C1C;
+  --color-danger-subtle: #FEF2F2;
+  --node-approval: #0F4C3A;
+  --node-approval-bg: #E7F3EE;
+  --node-approval-border: #A7D7C5;
+  --node-trigger: #0F6B4E;
+  --node-trigger-bg: #E7F6F0;
+  --node-trigger-border: #A7F3D0;
+  --bg-app: #F7F4EE;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #EFECE4;
+  --bg-canvas: #F2EFE7;
+  --border-subtle: #DED8CC;
+  --border-default: #C9C1B2;
+  --text-primary: #14181C;
+  --text-secondary: #4A525D;
+  --text-muted: #5C6470;
+}
+
+:where(.dark, .dark *)[data-design-theme="sovereign"],
+[data-design-theme="sovereign"].dark,
+.dark[data-design-theme="sovereign"],
+.dark.theme-sovereign {
+  --theme-font-family: 'Plus Jakarta Sans', 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --theme-font-display: 'Instrument Serif', Georgia, serif;
+  --theme-font-arabic-accent: 'Amiri', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+  --color-brand: #2DD4A0;
+  --color-brand-hover: #4CE0B3;
+  --color-brand-subtle: rgba(45, 212, 160, 0.14);
+  --color-brand-fg: #061A14;
+  --color-accent-brass: #E2B45A;
+  --color-accent-brass-subtle: rgba(226, 180, 90, 0.16);
+  --color-success: #2DD4A0;
+  --color-success-subtle: rgba(45, 212, 160, 0.14);
+  --color-warning: #E2B45A;
+  --color-warning-subtle: rgba(226, 180, 90, 0.16);
+  --color-danger: #F87171;
+  --color-danger-subtle: rgba(248, 113, 113, 0.14);
+  --node-approval: #2DD4A0;
+  --node-approval-bg: rgba(45, 212, 160, 0.12);
+  --node-approval-border: #1C4A3B;
+  --bg-app: #0C1110;
+  --bg-surface: #141B19;
+  --bg-surface-elevated: #1C2623;
+  --bg-canvas: #090D0C;
+  --border-subtle: #25322E;
+  --border-default: #33443E;
+  --text-primary: #F4F1EA;
+  --text-secondary: #A3AEA9;
+  --text-muted: #94A39D;
+}
+
+html[lang="ar"] [data-design-theme="sovereign"] {
+  --theme-font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+  --theme-font-display: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+/* ========================================================
+   THEME PRESET 1: CORPORATE ENTERPRISE
    ======================================================== */
 [data-design-theme="corporate"] {
   --theme-font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -306,8 +483,12 @@
     background-color: var(--bg-app);
     color: var(--text-primary);
     font-family: var(--theme-font-family, 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif);
-    overflow: hidden;
     transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.workspace-scroll-lock,
+  html.workspace-scroll-lock body {
+    overflow: hidden;
   }
 
   button, input, select, textarea {
@@ -332,12 +513,18 @@ html[data-design-theme],
 body[data-design-theme],
 [data-design-theme],
 [data-design-theme] *,
+.theme-sovereign *,
 .theme-corporate *,
 .theme-microsoft *,
 .theme-apple *,
 .theme-sap *,
 .font-sans {
   font-family: var(--theme-font-family) !important;
+}
+
+[data-design-theme] .ty-display,
+[data-design-theme] .font-display {
+  font-family: var(--theme-font-display, var(--theme-font-family)) !important;
 }
 
 .font-mono,
@@ -378,16 +565,22 @@ pre {
 /* 3. Theme Brand Colors (Buttons, Active Tabs, Highlights) */
 [data-design-theme] .bg-\[\#2563EB\],
 [data-design-theme] .bg-blue-600,
+[data-design-theme] .bg-indigo-600,
 [data-design-theme] button.bg-\[\#2563EB\],
+.theme-sovereign .bg-\[\#2563EB\],
 .theme-corporate .bg-\[\#2563EB\],
 .theme-microsoft .bg-\[\#2563EB\],
 .theme-apple .bg-\[\#2563EB\],
 .theme-sap .bg-\[\#2563EB\] {
   background-color: var(--color-brand) !important;
+  color: var(--color-brand-fg, #FFFFFF) !important;
 }
 
 [data-design-theme] .hover\:bg-blue-700:hover,
 [data-design-theme] .hover\:bg-blue-600:hover,
+[data-design-theme] .hover\:bg-indigo-700:hover,
+[data-design-theme] .hover\:bg-indigo-500:hover,
+.theme-sovereign .hover\:bg-blue-700:hover,
 .theme-microsoft .hover\:bg-blue-700:hover,
 .theme-apple .hover\:bg-blue-700:hover,
 .theme-sap .hover\:bg-blue-700:hover {
@@ -396,6 +589,9 @@ pre {
 
 [data-design-theme] .text-\[\#2563EB\],
 [data-design-theme] .text-blue-600,
+[data-design-theme] .text-indigo-600,
+[data-design-theme] .text-indigo-400,
+.theme-sovereign .text-\[\#2563EB\],
 .theme-corporate .text-\[\#2563EB\],
 .theme-microsoft .text-\[\#2563EB\],
 .theme-apple .text-\[\#2563EB\],
@@ -433,12 +629,15 @@ pre {
 }
 
 [data-design-theme] .bg-blue-50,
-[data-design-theme] .bg-\[\#EFF6FF\] {
+[data-design-theme] .bg-\[\#EFF6FF\],
+[data-design-theme] .bg-indigo-50 {
   background-color: var(--color-brand-subtle) !important;
 }
 
 /* 4. App Surfaces, Canvas & Background Palettes */
 [data-design-theme] .bg-\[\#F1F5F9\],
+[data-design-theme] .bg-\[\#F8FAFC\],
+.theme-sovereign .bg-\[\#F1F5F9\],
 .theme-corporate .bg-\[\#F1F5F9\],
 .theme-microsoft .bg-\[\#F1F5F9\],
 .theme-apple .bg-\[\#F1F5F9\],
@@ -447,6 +646,7 @@ pre {
 }
 
 [data-design-theme] .bg-white,
+.theme-sovereign .bg-white,
 .theme-corporate .bg-white,
 .theme-microsoft .bg-white,
 .theme-apple .bg-white,
