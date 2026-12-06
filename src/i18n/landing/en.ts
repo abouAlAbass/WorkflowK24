@@ -235,46 +235,46 @@ export const landingEn: LandingTranslations = {
   },
   comparison: {
     eyebrow: 'Positioning',
-    title: 'Tamam Workflow Studio vs. Nintex K2',
+    title: 'Tamam Workflow Studio vs. Microsoft Power Automate',
     subtitle:
-      'A factual comparison focused on architecture, localization, and operational fit for MENA and sovereign enterprises.',
+      'A factual comparison focused on cloud dependency, data sovereignty in Algeria, and total licensing predictability.',
     disclaimer:
-      'Note: Product capabilities for third-party software depend on edition and licensing agreement. Verify specific Nintex K2 contract terms with your vendor.',
+      'Note: Microsoft Power Automate capabilities and licensing terms depend on your Microsoft 365 / Power Platform plan. Verify current Microsoft licensing with your vendor.',
     columns: {
       criterion: 'Criterion',
       tamam: 'Tamam Workflow Studio',
-      k2: 'Nintex K2',
+      competitor: 'Microsoft Power Automate',
     },
     rows: [
       {
-        criterion: 'Local DZD Pricing & Contracting',
-        tamam: 'Predictable local pricing in DZD with transparent tiers',
-        k2: 'Typically billed in USD/EUR via international licensing',
+        criterion: 'Deployment & Data Residency',
+        tamam: '100% On-Premise or hosted in Algeria (sovereign infrastructure, air-gapped capable, zero external cloud dependency)',
+        competitor: 'Cloud-only (Microsoft SaaS, data hosted outside Algeria, internet-dependent)',
+      },
+      {
+        criterion: 'Licensing & Currency',
+        tamam: 'Predictable local licensing in DZD with all connectors included',
+        competitor: 'Per-user / per-flow USD cloud subscriptions with premium connector fees',
+      },
+      {
+        criterion: 'Forms & Data Layer',
+        tamam: 'Includes Tamam Forms and Tamam Objects natively in one platform',
+        competitor: 'Splits licensing across Power Apps + Dataverse',
+      },
+      {
+        criterion: 'On-Premise Integration',
+        tamam: 'Connects directly on the local network (REST, SQL Server, PostgreSQL, AD/LDAP, SMTP, SharePoint)',
+        competitor: 'Requires On-Premises Data Gateways to reach local SQL, AD, or SharePoint',
       },
       {
         criterion: 'Arabic (RTL), French & English UI',
         tamam: 'Native trilingual UI with full RTL mirroring out of the box',
-        k2: 'Primarily English-centric; RTL often requires custom styling',
+        competitor: 'Multilingual UI; custom forms often require manual RTL layout adjustments',
       },
       {
-        criterion: 'Deployment & Data Sovereignty',
-        tamam: 'On-premise (Docker / IIS / Linux) or sovereign private cloud',
-        k2: 'Cloud-first push; on-premise footprints require heavier infra',
-      },
-      {
-        criterion: 'Database Support',
-        tamam: 'Native PostgreSQL (license-free) and Microsoft SQL Server',
-        k2: 'Tied to Microsoft SQL Server ecosystem',
-      },
-      {
-        criterion: 'Evaluation & Onboarding',
-        tamam: 'Instant browser Demo mode + lightweight Dev/Staging/Prod packages',
-        k2: 'Requires dedicated server provisioning & specialist setup',
-      },
-      {
-        criterion: 'Local Support & Proximity',
-        tamam: 'Regional engineering support in Algeria / MENA timezones',
-        k2: 'Global partner network; local direct coverage varies by country',
+        criterion: 'Local Support & Contracting',
+        tamam: 'Direct Algerian contracting in DZD & regional engineering support',
+        competitor: 'International USD cloud billing & global partner support tiers',
       },
     ],
   },

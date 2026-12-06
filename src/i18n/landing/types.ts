@@ -22,7 +22,7 @@ export interface LandingIntegrationItem {
 export interface LandingComparisonRow {
   criterion: string;
   tamam: string;
-  k2: string;
+  competitor: string;
   needsValidation?: boolean;
 }
 
@@ -160,7 +160,7 @@ export interface LandingTranslations {
     columns: {
       criterion: string;
       tamam: string;
-      k2: string;
+      competitor: string;
     };
     rows: LandingComparisonRow[];
   };

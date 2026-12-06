@@ -57,3 +57,8 @@ This log records architectural decisions, assumptions, and alignments made durin
 - **Rationale**: Eliminates visual drift between the public landing page and the BPM Studio, ensures seamless transition from `/` to `/dashboard`, and preserves legibility in dense tables and forms.
 - **Date**: 2026-12-06
 
+## ADR-013: Landing Positioning Shift — Microsoft Power Automate Comparison
+- **Decision**: Replace the Nintex K2 comparison table on the public landing page with a factual comparison against **Microsoft Power Automate**, centering on cloud dependency vs. 100% on-premise / Algeria-hosted sovereignty, DZD licensing with all connectors included, unified Tamam Forms + Tamam Objects vs. split Power Apps/Dataverse licensing, and direct local-network integration without On-Premises Data Gateways.
+- **Rationale**: Directly addresses the primary objection and competitive alternative encountered by Algerian and MENA enterprises evaluating cloud-only SaaS workflow tools.
+- **Date**: 2026-12-06
+

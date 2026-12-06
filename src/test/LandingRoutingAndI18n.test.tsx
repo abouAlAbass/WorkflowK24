@@ -123,4 +123,24 @@ describe('Landing Routing, i18n, Pricing & Modal Suppression', () => {
     workspaceRender.unmount();
     expect(document.documentElement.classList.contains('workspace-scroll-lock')).toBe(false);
   });
+
+  it('renders Microsoft Power Automate comparison across EN, FR, and AR (RTL)', () => {
+    const onNavigate = vi.fn();
+    render(<LandingPage onNavigateToWorkspace={onNavigate} />);
+
+    expect(
+      screen.getByText(/Tamam Workflow Studio vs\. Microsoft Power Automate/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/On-Premises Data Gateways/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+    expect(
+      screen.getByText(/Tamam Workflow Studio vs Microsoft Power Automate/i)
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
+    expect(
+      screen.getByText(/Tamam Workflow Studio مقابل Microsoft Power Automate/i)
+    ).toBeInTheDocument();
+  });
 });
