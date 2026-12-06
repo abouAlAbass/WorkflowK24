@@ -226,7 +226,7 @@ public class PostgresProviderVerificationTests
         }
     }
 
-    private sealed class PostgresTestHarness : IAsyncDisposable
+    internal sealed class PostgresTestHarness : IAsyncDisposable
     {
         private readonly string? _adminConnectionString;
         private readonly string? _tempDatabaseName;

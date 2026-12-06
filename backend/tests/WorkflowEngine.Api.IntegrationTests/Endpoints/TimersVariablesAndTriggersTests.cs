@@ -263,7 +263,7 @@ public class TimersVariablesAndTriggersTests : IClassFixture<TestWebApplicationF
           "version": "1.0",
           "nodes": [
             { "id": "start-1", "type": "trigger", "position": { "x": 0, "y": 0 }, "data": { "nodeType": "trigger", "label": "Start" } },
-            { "id": "timer-1", "type": "timer", "position": { "x": 200, "y": 0 }, "data": { "nodeType": "timer", "label": "Wait", "timerData": { "mode": "delay", "delaySeconds": 1 } } },
+            { "id": "timer-1", "type": "timer", "position": { "x": 200, "y": 0 }, "data": { "nodeType": "timer", "label": "Wait", "timerData": { "mode": "delay", "delaySeconds": 60 } } },
             { "id": "end-1", "type": "end", "position": { "x": 400, "y": 0 }, "data": { "nodeType": "end", "label": "Done", "endData": { "status": "completed", "message": "OK" } } }
           ],
           "edges": [

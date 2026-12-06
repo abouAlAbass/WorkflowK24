@@ -10,25 +10,53 @@ using WorkflowEngine.Application.Common.Interfaces;
 using WorkflowEngine.Domain.Entities;
 using WorkflowEngine.Domain.Security;
 using WorkflowEngine.Infrastructure.Persistence;
+using WorkflowEngine.Infrastructure.IntegrationTests.Persistence;
 using Xunit;
 
 namespace WorkflowEngine.Infrastructure.IntegrationTests;
 
 public class SecretsFoundationTests
 {
-    private static string CreateIsolatedConnectionString(string testPrefix)
+    private static async Task<(ServiceProvider Provider, Func<Task> Cleanup)?> TryCreateIsolatedProviderAsync(
+        string testPrefix,
+        IDictionary<string, string?>? extraConfig = null)
     {
-        var dbName = $"Tamam_{testPrefix}_{Guid.NewGuid():N}";
-        return $"Server=(localdb)\\mssqllocaldb;Database={dbName};Trusted_Connection=True;MultipleActiveResultSets=true";
+        if (OperatingSystem.IsWindows())
+        {
+            var dbName = $"Tamam_{testPrefix}_{Guid.NewGuid():N}";
+            var connStr = $"Server=(localdb)\\mssqllocaldb;Database={dbName};Trusted_Connection=True;MultipleActiveResultSets=true";
+            var sp = BuildInfrastructureProvider("SqlServer", connStr, extraConfig);
+            return (sp, async () =>
+            {
+                using var scope = sp.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
+                await db.Database.EnsureDeletedAsync();
+                await sp.DisposeAsync();
+            });
+        }
+
+        var harness = await PostgresProviderVerificationTests.PostgresTestHarness.TryCreateAsync();
+        if (harness is null)
+        {
+            return null;
+        }
+
+        var pgSp = BuildInfrastructureProvider("postgres", harness.ConnectionString, extraConfig);
+        return (pgSp, async () =>
+        {
+            await pgSp.DisposeAsync();
+            await harness.DisposeAsync();
+        });
     }
 
     private static ServiceProvider BuildInfrastructureProvider(
+        string provider,
         string connectionString,
         IDictionary<string, string?>? extraConfig = null)
     {
         var values = new Dictionary<string, string?>
         {
-            ["Database:Provider"] = "SqlServer",
+            ["Database:Provider"] = provider,
             ["Database:ConnectionString"] = connectionString
         };
 
@@ -61,7 +89,7 @@ public class SecretsFoundationTests
         }
 
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = @tableName";
+        cmd.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE LOWER(TABLE_NAME) = LOWER(@tableName)";
         var param = cmd.CreateParameter();
         param.ParameterName = "@tableName";
         param.Value = tableName;
@@ -74,13 +102,14 @@ public class SecretsFoundationTests
     [Fact]
     public async Task SecretProtector_VersionedFormat_EncryptsAndDecryptsWithSamePurpose()
     {
-        var connStr = CreateIsolatedConnectionString("SecProtect");
-        await using var sp = BuildInfrastructureProvider(connStr);
+        var ctx = await TryCreateIsolatedProviderAsync("SecProtect");
+        if (ctx is null) return;
+        var (sp, cleanup) = ctx.Value;
 
-        using var scope = sp.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
         try
         {
+            using var scope = sp.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
             await db.Database.MigrateAsync();
 
             var protector = sp.GetRequiredService<ISecretProtector>();
@@ -101,20 +130,21 @@ public class SecretsFoundationTests
         }
         finally
         {
-            await db.Database.EnsureDeletedAsync();
+            await cleanup();
         }
     }
 
     [Fact]
     public async Task SecretProtector_WithDifferentPurpose_ThrowsCryptographicException()
     {
-        var connStr = CreateIsolatedConnectionString("SecPurpose");
-        await using var sp = BuildInfrastructureProvider(connStr);
+        var ctx = await TryCreateIsolatedProviderAsync("SecPurpose");
+        if (ctx is null) return;
+        var (sp, cleanup) = ctx.Value;
 
-        using var scope = sp.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
         try
         {
+            using var scope = sp.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
             await db.Database.MigrateAsync();
 
             var protector = sp.GetRequiredService<ISecretProtector>();
@@ -131,38 +161,60 @@ public class SecretsFoundationTests
         }
         finally
         {
-            await db.Database.EnsureDeletedAsync();
+            await cleanup();
         }
     }
 
     [Fact]
     public async Task DataProtectionKeyRing_PersistsInDatabase_AndSurvivesServiceProviderRebuild()
     {
-        var connStr = CreateIsolatedConnectionString("KeyRingPersist");
+        string dbProvider;
+        string connStr;
+        Func<Task> disposeDb;
+
+        if (OperatingSystem.IsWindows())
+        {
+            dbProvider = "SqlServer";
+            connStr = $"Server=(localdb)\\mssqllocaldb;Database=Tamam_KeyRingPersist_{Guid.NewGuid():N};Trusted_Connection=True;MultipleActiveResultSets=true";
+            disposeDb = async () =>
+            {
+                await using var sp = BuildInfrastructureProvider(dbProvider, connStr);
+                using var scope = sp.CreateScope();
+                await scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>().Database.EnsureDeletedAsync();
+            };
+        }
+        else
+        {
+            var harness = await PostgresProviderVerificationTests.PostgresTestHarness.TryCreateAsync();
+            if (harness is null) return;
+            dbProvider = "postgres";
+            connStr = harness.ConnectionString;
+            disposeDb = () => harness.DisposeAsync().AsTask();
+        }
+
         const string originalSecret = "external-oauth-refresh-token-xyz-987654";
         string protectedPayload;
 
-        // First instance: migrate DB, protect secret, verify key persisted to DataProtectionKeys
-        await using (var firstProvider = BuildInfrastructureProvider(connStr))
-        {
-            using var scope = firstProvider.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
-            await db.Database.MigrateAsync();
-
-            var firstProtector = firstProvider.GetRequiredService<ISecretProtector>();
-            protectedPayload = firstProtector.Protect(originalSecret, SecretPurposes.ExternalTokens);
-
-            var persistedKeys = await db.DataProtectionKeys.AsNoTracking().ToListAsync();
-            persistedKeys.Should().NotBeEmpty("ASP.NET Core Data Protection must persist its key ring in DataProtectionKeys");
-            persistedKeys.Should().AllSatisfy(k => k.Xml.Should().NotBeNullOrWhiteSpace());
-        }
-
-        // Second completely fresh ServiceProvider (simulates restart or another container instance)
-        await using var secondProvider = BuildInfrastructureProvider(connStr);
-        using var secondScope = secondProvider.CreateScope();
-        var secondDb = secondScope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
         try
         {
+            // First instance: migrate DB, protect secret, verify key persisted to DataProtectionKeys
+            await using (var firstProvider = BuildInfrastructureProvider(dbProvider, connStr))
+            {
+                using var scope = firstProvider.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
+                await db.Database.MigrateAsync();
+
+                var firstProtector = firstProvider.GetRequiredService<ISecretProtector>();
+                protectedPayload = firstProtector.Protect(originalSecret, SecretPurposes.ExternalTokens);
+
+                var persistedKeys = await db.DataProtectionKeys.AsNoTracking().ToListAsync();
+                persistedKeys.Should().NotBeEmpty("ASP.NET Core Data Protection must persist its key ring in DataProtectionKeys");
+                persistedKeys.Should().AllSatisfy(k => k.Xml.Should().NotBeNullOrWhiteSpace());
+            }
+
+            // Second completely fresh ServiceProvider (simulates restart or another container instance)
+            await using var secondProvider = BuildInfrastructureProvider(dbProvider, connStr);
+            using var secondScope = secondProvider.CreateScope();
             var secondProtector = secondProvider.GetRequiredService<ISecretProtector>();
             string decrypted = secondProtector.Unprotect(protectedPayload, SecretPurposes.ExternalTokens);
 
@@ -170,20 +222,21 @@ public class SecretsFoundationTests
         }
         finally
         {
-            await secondDb.Database.EnsureDeletedAsync();
+            await disposeDb();
         }
     }
 
     [Fact]
     public async Task AuditService_RecordsTypedEventsWithActor_AndStripsOrBlocksSecretValues()
     {
-        var connStr = CreateIsolatedConnectionString("AuditGuard");
-        await using var sp = BuildInfrastructureProvider(connStr);
+        var ctx = await TryCreateIsolatedProviderAsync("AuditGuard");
+        if (ctx is null) return;
+        var (sp, cleanup) = ctx.Value;
 
-        using var scope = sp.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
         try
         {
+            using var scope = sp.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
             await db.Database.MigrateAsync();
 
             var auditService = scope.ServiceProvider.GetRequiredService<IAuditService>();
@@ -260,20 +313,21 @@ public class SecretsFoundationTests
         }
         finally
         {
-            await db.Database.EnsureDeletedAsync();
+            await cleanup();
         }
     }
 
     [Fact]
     public async Task Migration_AddSecretsFoundationAndAudit_IsReversibleUpAndDown()
     {
-        var connStr = CreateIsolatedConnectionString("MigRev");
-        await using var sp = BuildInfrastructureProvider(connStr);
+        var ctx = await TryCreateIsolatedProviderAsync("MigRev");
+        if (ctx is null) return;
+        var (sp, cleanup) = ctx.Value;
 
-        using var scope = sp.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
         try
         {
+            using var scope = sp.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
             var migrator = db.Database.GetService<IMigrator>();
             var allMigrations = db.Database.GetMigrations().ToList();
 
@@ -299,18 +353,20 @@ public class SecretsFoundationTests
         }
         finally
         {
-            await db.Database.EnsureDeletedAsync();
+            await cleanup();
         }
     }
 
     [Fact]
     public async Task ExternalVaultClient_AndDesignerRole_AreConfiguredCorrectly()
     {
-        var connStr = CreateIsolatedConnectionString("VaultDesigner");
-        await using var sp = BuildInfrastructureProvider(connStr, new Dictionary<string, string?>
-        {
-            ["Vault:ErpApiKey"] = "vault-erp-key-value"
-        });
+        await using var sp = BuildInfrastructureProvider(
+            "SqlServer",
+            "Server=(localdb)\\mssqllocaldb;Database=Tamam_VaultDesigner_Unused;Trusted_Connection=True;",
+            new Dictionary<string, string?>
+            {
+                ["Vault:ErpApiKey"] = "vault-erp-key-value"
+            });
 
         var vaultClient = sp.GetRequiredService<IExternalVaultClient>();
         var secretProvider = sp.GetRequiredService<ISecretProvider>();

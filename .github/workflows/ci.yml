@@ -25,6 +25,8 @@ jobs:
         run: dotnet restore backend/WorkflowEngine.sln
 
       - name: Build and run backend tests
+        env:
+          DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE: 'false'
         run: dotnet test backend/WorkflowEngine.sln --verbosity minimal
 
   frontend:
