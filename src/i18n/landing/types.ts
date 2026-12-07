@@ -19,6 +19,17 @@ export interface LandingIntegrationItem {
   description: string;
 }
 
+export interface LandingSharePointSpotlight {
+  eyebrow: string;
+  title: string;
+  summary: string;
+  legacyLabel: string;
+  legacyDetail: string;
+  versions: string[];
+  capabilities: string[];
+  noCloudBridgeNote: string;
+}
+
 export interface LandingComparisonRow {
   criterion: string;
   tamam: string;
@@ -150,6 +161,7 @@ export interface LandingTranslations {
     eyebrow: string;
     title: string;
     subtitle: string;
+    sharepointSpotlight: LandingSharePointSpotlight;
     items: LandingIntegrationItem[];
   };
   comparison: {

@@ -182,6 +182,29 @@ export const landingEn: LandingTranslations = {
     title: 'Connect seamlessly to your existing IT landscape',
     subtitle:
       'Native service brokers and governed connections keep credentials encrypted and data flowing securely.',
+    sharepointSpotlight: {
+      eyebrow: 'SharePoint On-Premise Continuity',
+      title: 'The modern successor to retired SharePoint Workflows',
+      summary:
+        'SharePoint On-Premise Workflows are out of support. Tamam takes over with rich native connectors for SharePoint 2016, 2019, and Subscription Edition (SE).',
+      legacyLabel: 'End of Support',
+      legacyDetail:
+        'SharePoint 2010 & 2013 workflow engines and SharePoint Designer are retired and out of support, leaving on-premise farms without a native modern workflow engine.',
+      versions: [
+        'SharePoint Server 2016',
+        'SharePoint Server 2019',
+        'SharePoint Server Subscription Edition (SE)',
+      ],
+      capabilities: [
+        'List items CRUD & batch operations',
+        'Document libraries, check-in/out & versioning',
+        'Permissions, groups & role inheritance',
+        'Metadata, managed terms & content types',
+        'Event triggers on item creation & updates',
+      ],
+      noCloudBridgeNote:
+        'Direct LAN / intranet connectivity — zero hybrid cloud bridges or On-Premises Data Gateways required.',
+    },
     items: [
       {
         id: 'rest',
@@ -439,6 +462,11 @@ export const landingEn: LandingTranslations = {
         question: 'How does Tamam compare to Microsoft Power Platform for enterprise teams?',
         answer:
           'Tamam delivers visual workflows, dynamic SmartForms, Tamam Objects, and a friendly Task Center in one self-hosted .NET 10 + React platform—with easy deployment, package import/export, full audit trails, a simple PostgreSQL or SQL Server database, and native Arabic RTL without cloud lock-in.',
+      },
+      {
+        question: 'How does Tamam replace retired SharePoint 2010/2013 workflows and SharePoint Designer?',
+        answer:
+          'SharePoint On-Premise Workflows are out of support. Tamam takes over with rich native connectors for SharePoint 2016, 2019, and Subscription Edition (SE)—covering list items CRUD, document libraries, permissions, metadata, content types, and event triggers directly on your LAN without hybrid cloud bridges.',
       },
       {
         question: 'Can we try the platform without installing anything?',

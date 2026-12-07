@@ -131,7 +131,9 @@ describe('Landing Routing, i18n, Pricing & Modal Suppression', () => {
     expect(
       screen.getByText(/Tamam Workflow Studio vs\. Microsoft Power Automate/i)
     ).toBeInTheDocument();
-    expect(screen.getByText(/On-Premises Data Gateways/i)).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/On-Premises Data Gateways/i).length
+    ).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Français' }));
     expect(
@@ -157,5 +159,45 @@ describe('Landing Routing, i18n, Pricing & Modal Suppression', () => {
     expect(passwordInput.value).toBe('');
     expect(screen.queryByText(/Preset accounts/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Principal Admin/i)).not.toBeInTheDocument();
+  });
+
+  it('highlights SharePoint On-Premise end-of-support and native 2016/2019/SE connectors across EN, FR, and AR', () => {
+    const onNavigate = vi.fn();
+    render(<LandingPage onNavigateToWorkspace={onNavigate} />);
+
+    // EN
+    expect(
+      screen.getByText(/SharePoint On-Premise Workflows are out of support\. Tamam takes over with rich native connectors for SharePoint 2016, 2019, and Subscription Edition \(SE\)\./i)
+    ).toBeInTheDocument();
+    expect(screen.getByText('SharePoint Server 2016')).toBeInTheDocument();
+    expect(screen.getByText('SharePoint Server 2019')).toBeInTheDocument();
+    expect(screen.getByText('SharePoint Server Subscription Edition (SE)')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: /How does Tamam replace retired SharePoint 2010\/2013 workflows and SharePoint Designer\?/i,
+      })
+    ).toBeInTheDocument();
+
+    // FR
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+    expect(
+      screen.getByText(/Les workflows SharePoint On-Premise n'ont plus de support\. Tamam prend le relais avec une suite complète de connecteurs natifs pour SharePoint 2016, 2019 et Subscription Edition \(SE\)\./i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: /Comment Tamam remplace-t-il les workflows SharePoint 2010\/2013 et SharePoint Designer \?/i,
+      })
+    ).toBeInTheDocument();
+
+    // AR
+    fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
+    expect(
+      screen.getByText(/انتهى الدعم الرسمي لمحركات سير عمل SharePoint المحلية\. يوفّر تمام البديل الجاهز مع موصلات أصلية متكاملة لـ SharePoint 2016 و2019 وSubscription Edition \(SE\)\./i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: /كيف يعوّض تمام محركات سير عمل SharePoint 2010\/2013 وSharePoint Designer المتوقفة؟/i,
+      })
+    ).toBeInTheDocument();
   });
 });

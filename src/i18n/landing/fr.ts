@@ -182,6 +182,29 @@ export const landingFr: LandingTranslations = {
     title: 'Intégrez votre système d’information sans friction',
     subtitle:
       'Des connecteurs natifs et gouvernés protègent vos identifiants et sécurisent les échanges.',
+    sharepointSpotlight: {
+      eyebrow: 'Continuité SharePoint On-Premise',
+      title: 'Le successeur moderne des workflows SharePoint retirés',
+      summary:
+        "Les workflows SharePoint On-Premise n'ont plus de support. Tamam prend le relais avec une suite complète de connecteurs natifs pour SharePoint 2016, 2019 et Subscription Edition (SE).",
+      legacyLabel: 'Fin de support',
+      legacyDetail:
+        'Les moteurs de workflow SharePoint 2010 et 2013 ainsi que SharePoint Designer sont retirés et hors support, laissant les fermes On-Premise sans moteur de workflow moderne natif.',
+      versions: [
+        'SharePoint Server 2016',
+        'SharePoint Server 2019',
+        'SharePoint Server Subscription Edition (SE)',
+      ],
+      capabilities: [
+        'CRUD complet sur les listes & opérations par lot',
+        'Bibliothèques de documents, archivage & versions',
+        'Gestion des permissions, groupes & héritage',
+        'Métadonnées, taxonomie & types de contenu',
+        'Déclencheurs événementiels sur création et mise à jour',
+      ],
+      noCloudBridgeNote:
+        'Connexion directe sur réseau local (LAN/Intranet) — sans passerelle cloud hybride ni On-Premises Data Gateway.',
+    },
     items: [
       {
         id: 'rest',
@@ -439,6 +462,11 @@ export const landingFr: LandingTranslations = {
         question: 'Comment Tamam se compare-t-il à Microsoft Power Platform ?',
         answer:
           'Tamam réunit workflows visuels, formulaires dynamiques, Tamam Objects et un Task Center convivial dans une plateforme auto-hébergée (.NET 10 + React) — avec déploiement facile, import/export de packages, audit complet, base PostgreSQL ou SQL Server simple et Arabe RTL natif sans dépendance Cloud.',
+      },
+      {
+        question: 'Comment Tamam remplace-t-il les workflows SharePoint 2010/2013 et SharePoint Designer ?',
+        answer:
+          "Les workflows SharePoint On-Premise n'ont plus de support. Tamam prend le relais avec une suite complète de connecteurs natifs pour SharePoint 2016, 2019 et Subscription Edition (SE) : CRUD sur les listes, bibliothèques de documents, permissions, métadonnées, types de contenu et déclencheurs événementiels, directement sur votre réseau local sans passerelle cloud hybride.",
       },
       {
         question: 'Peut-on tester la plateforme sans installation ?',

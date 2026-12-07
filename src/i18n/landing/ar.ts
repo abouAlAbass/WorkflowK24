@@ -182,6 +182,29 @@ export const landingAr: LandingTranslations = {
     title: 'تواصل بسلاسة مع بنيتك التحتية الحالية',
     subtitle:
       'موصلات أصلية محكومة تحافظ على تشفير بيانات الاعتماد وأمان تدفق المعلومات.',
+    sharepointSpotlight: {
+      eyebrow: 'استمرارية SharePoint المحلي',
+      title: 'البديل الحديث لمحركات سير عمل SharePoint المتوقفة',
+      summary:
+        'انتهى الدعم الرسمي لمحركات سير عمل SharePoint المحلية. يوفّر تمام البديل الجاهز مع موصلات أصلية متكاملة لـ SharePoint 2016 و2019 وSubscription Edition (SE).',
+      legacyLabel: 'انتهاء الدعم الرسمي',
+      legacyDetail:
+        'تم إيقاف دعم محركات سير عمل SharePoint 2010 و2013 وSharePoint Designer رسمياً، مما يترك المزارع المحلية دون محرك سير عمل حديث مدمج.',
+      versions: [
+        'SharePoint Server 2016',
+        'SharePoint Server 2019',
+        'SharePoint Server Subscription Edition (SE)',
+      ],
+      capabilities: [
+        'عمليات القراءة والكتابة والتعديل الكاملة على عناصر القوائم',
+        'مكتبات المستندات وإدارة النسخ والسحب والإيداع',
+        'إدارة الصلاحيات والمجموعات وتوريث الأدوار',
+        'البيانات الوصفية وأنواع المحتوى (Content Types)',
+        'مشغّلات الأحداث الفورية عند إنشاء أو تعديل العناصر',
+      ],
+      noCloudBridgeNote:
+        'اتصال مباشر عبر الشبكة المحلية — دون الحاجة إلى جسور سحابية هجينة أو بوابات بيانات خارجية.',
+    },
     items: [
       {
         id: 'rest',
@@ -439,6 +462,11 @@ export const landingAr: LandingTranslations = {
         question: 'كيف تقارن Tamam بمنصة Microsoft Power Platform؟',
         answer:
           'تجمع Tamam مسارات العمل المرئية، النماذج الذكية، Tamam Objects ومركز مهام سهل الاستخدام في منصة واحدة مستضافة ذاتياً (.NET 10 و React) — مع نشر سهل، استيراد وتصدير الحزم، تدقيق شامل، قاعدة بيانات PostgreSQL أو SQL Server بسيطة ودعم عربي RTL أصلي دون ارتهان سحابي.',
+      },
+      {
+        question: 'كيف يعوّض تمام محركات سير عمل SharePoint 2010/2013 وSharePoint Designer المتوقفة؟',
+        answer:
+          'انتهى الدعم الرسمي لمحركات سير عمل SharePoint المحلية. يوفّر تمام البديل الجاهز مع موصلات أصلية متكاملة لـ SharePoint 2016 و2019 وSubscription Edition (SE) تشمل إدارة عناصر القوائم ومكتبات المستندات والصلاحيات والبيانات الوصفية وأنواع المحتوى ومشغّلات الأحداث مباشرةً داخل شبكتك المحلية دون جسور سحابية.',
       },
       {
         question: 'هل يمكن تجربة المنصة دون تثبيت؟',
