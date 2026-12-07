@@ -4,7 +4,7 @@ export const landingEn: LandingTranslations = {
   seo: {
     title: 'Tamam Workflow Studio | Enterprise BPM & Process Automation Platform',
     description:
-      'Modern enterprise workflow engine, SmartForms, and system integrations. Built as a sovereign, trilingual (EN/FR/AR RTL) alternative to Nintex K2 with local DZD pricing.',
+      'Modern enterprise workflow engine, SmartForms, and system integrations. Sovereign, trilingual (EN/FR/AR RTL) alternative to Microsoft Power Platform and cloud automation—easy to deploy with a friendly UI, package import/export, full audit trail, and a simple PostgreSQL/SQL Server database.',
     ogTitle: 'Tamam Workflow Studio — Enterprise Process Automation',
     ogDescription:
       'Design workflows, build dynamic forms, and automate approvals with native Arabic RTL, French, and English support.',
@@ -31,11 +31,11 @@ export const landingEn: LandingTranslations = {
     eyebrow: 'Sovereign Enterprise BPM · Algeria & MENA',
     // Headline options (EN):
     // 1. Cut approval cycles from weeks to hours—deployed on your own servers.
-    // 2. Replace costly legacy BPM with a sovereign workflow engine built for MENA.
+    // 2. Replace costly cloud BPM with a sovereign workflow engine built for MENA.
     // 3. Ship auditable approvals and smart forms in days, with 100% local data control.
     headline: 'Cut approval cycles from weeks to hours—deployed on your own servers.',
     subheadline:
-      'A sovereign alternative to Nintex K2 built for IT, operations, and transformation teams across Algeria and MENA. Visual workflows, dynamic SmartForms, human task SLAs, and native REST/SQL/AD integrations—billed in DZD.',
+      'The sovereign on-premise alternative to Microsoft Power Platform and cloud-only automation for Algeria and MENA. Easy Docker deployment, a friendly trilingual UI, SHA-256 package import/export, full audit trails, and a simple PostgreSQL or SQL Server database—billed in DZD.',
     ctaDemo: 'View live demo',
     ctaStart: 'Get started',
     highlights: [
@@ -272,6 +272,11 @@ export const landingEn: LandingTranslations = {
         competitor: 'Multilingual UI; custom forms often require manual RTL layout adjustments',
       },
       {
+        criterion: 'Deployment, Import/Export & Audit',
+        tamam: 'Easy Docker/on-prem deploy, portable .tamam.json import/export, full immutable audit & simple PostgreSQL/SQL Server DB',
+        competitor: 'Cloud tenant setup, Dataverse solutions ALM, and separate audit log tiers',
+      },
+      {
         criterion: 'Local Support & Contracting',
         tamam: 'Direct Algerian contracting in DZD & regional engineering support',
         competitor: 'International USD cloud billing & global partner support tiers',
@@ -431,9 +436,9 @@ export const landingEn: LandingTranslations = {
     subtitle: 'Everything IT and operations teams ask before starting a pilot.',
     items: [
       {
-        question: 'How does Tamam compare to Nintex K2 for existing K2 teams?',
+        question: 'How does Tamam compare to Microsoft Power Platform for enterprise teams?',
         answer:
-          'Tamam shares familiar concepts—visual workflows, SmartObjects, SmartForms, and a unified Task Center—so K2 architects feel at home immediately while gaining a modern .NET 10 + React stack, PostgreSQL support, and native Arabic RTL.',
+          'Tamam delivers visual workflows, dynamic SmartForms, Tamam Objects, and a friendly Task Center in one self-hosted .NET 10 + React platform—with easy deployment, package import/export, full audit trails, a simple PostgreSQL or SQL Server database, and native Arabic RTL without cloud lock-in.',
       },
       {
         question: 'Can we try the platform without installing anything?',

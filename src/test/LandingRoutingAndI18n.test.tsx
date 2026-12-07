@@ -143,4 +143,19 @@ describe('Landing Routing, i18n, Pricing & Modal Suppression', () => {
       screen.getByText(/Tamam Workflow Studio مقابل Microsoft Power Automate/i)
     ).toBeInTheDocument();
   });
+
+  it('does not pre-fill or expose default user passwords in ModeSelectorModal', () => {
+    const onNavigate = vi.fn();
+    render(<LandingPage onNavigateToWorkspace={onNavigate} />);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Get started/i })[0]);
+    fireEvent.click(screen.getByText(/Connected Mode \(Live API\)/i));
+
+    const emailInput = screen.getByLabelText(/Email/i) as HTMLInputElement;
+    const passwordInput = screen.getByLabelText(/Password/i) as HTMLInputElement;
+    expect(emailInput.value).toBe('');
+    expect(passwordInput.value).toBe('');
+    expect(screen.queryByText(/Preset accounts/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Principal Admin/i)).not.toBeInTheDocument();
+  });
 });

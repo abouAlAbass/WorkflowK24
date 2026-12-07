@@ -81,7 +81,7 @@ export class HttpWorkflowRepository implements WorkflowRepository {
     return headers;
   }
 
-  async login(email: string, password = 'Password123!'): Promise<AuthSession> {
+  async login(email: string, password: string): Promise<AuthSession> {
     const response = await fetch(`${this.baseUrl}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

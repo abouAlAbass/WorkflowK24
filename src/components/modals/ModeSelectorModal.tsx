@@ -19,8 +19,8 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
   canDismiss = true
 }) => {
   const [selectedMode, setSelectedMode] = useState<AppMode>(repositoryManager.getMode());
-  const [email, setEmail] = useState('adel.sebti@corp.internal');
-  const [password, setPassword] = useState('Password123!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [ssoProviders, setSsoProviders] = useState<PublicAuthProvider[]>([]);
@@ -239,43 +239,6 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
                   <LogIn className="w-3.5 h-3.5 text-indigo-400" />
                   Connexion locale / Break-glass
                 </span>
-                <span className="text-[11px] text-slate-500">Preset accounts:</span>
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => { setEmail('admin@tamam.local'); setPassword('Admin@Tamam2026!'); }}
-                  className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all ${
-                    email === 'admin@tamam.local'
-                      ? 'bg-indigo-600/20 border-indigo-500/40 text-indigo-300'
-                      : 'bg-slate-850 border-slate-700 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Principal Admin
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setEmail('adel.sebti@corp.internal'); setPassword('Password123!'); }}
-                  className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all ${
-                    email === 'adel.sebti@corp.internal'
-                      ? 'bg-indigo-600/20 border-indigo-500/40 text-indigo-300'
-                      : 'bg-slate-850 border-slate-700 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Adel (Admin)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEmail('karim.khmissi@corp.internal')}
-                  className={`text-[11px] px-2.5 py-1 rounded-lg border transition-all ${
-                    email === 'karim.khmissi@corp.internal'
-                      ? 'bg-indigo-600/20 border-indigo-500/40 text-indigo-300'
-                      : 'bg-slate-850 border-slate-700 text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Karim (Finance)
-                </button>
               </div>
 
               <div className="space-y-2">
@@ -341,6 +304,7 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
                       <input
                         id="local-login-email"
                         type="email"
+                        autoComplete="username"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500"
@@ -352,6 +316,7 @@ export const ModeSelectorModal: React.FC<ModeSelectorModalProps> = ({
                       <input
                         id="local-login-password"
                         type="password"
+                        autoComplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-indigo-500"

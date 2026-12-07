@@ -4,7 +4,7 @@ export const landingFr: LandingTranslations = {
   seo: {
     title: 'Tamam Workflow Studio | Plateforme BPM & Automatisation des Processus',
     description:
-      'Moteur de workflows visuels, SmartForms dynamiques et intégrations SI. Alternative souveraine et trilingue (FR/AR RTL/EN) à Nintex K2 avec tarification locale en DZD.',
+      'Moteur de workflows visuels, SmartForms dynamiques et intégrations SI. Alternative souveraine et trilingue (FR/AR RTL/EN) à Microsoft Power Platform : déploiement facile, interface conviviale, import/export de packages, audit complet et base de données simple (PostgreSQL/SQL Server).',
     ogTitle: 'Tamam Workflow Studio — Automatisation BPM Souveraine',
     ogDescription:
       'Modélisez vos workflows, créez des formulaires dynamiques et automatisez vos validations en Français, Arabe (RTL) et Anglais.',
@@ -31,11 +31,11 @@ export const landingFr: LandingTranslations = {
     eyebrow: 'BPM Souverain · Algérie & MENA',
     // Options de titre (FR) :
     // 1. Divisez vos délais de validation par 4, sur vos propres serveurs.
-    // 2. L’alternative souveraine à Nintex K2 : workflows visuels et formulaires déployés en quelques jours.
+    // 2. L’alternative souveraine à Power Platform : workflows visuels et formulaires déployés en quelques jours.
     // 3. Reprenez le contrôle de vos processus métiers : zéro dépendance cloud, facturation en Dinars.
     headline: 'Divisez vos délais de validation par 4, sur vos propres serveurs.',
     subheadline:
-      'L’alternative souveraine à Nintex K2 conçue pour les DSI et directions métiers en Algérie et région MENA. Concepteur visuel, SmartForms dynamiques, tâches avec SLA et connecteurs REST/SQL/AD — facturés en DZD.',
+      'L’alternative souveraine On-Premise à Microsoft Power Platform et aux outils d’automatisation Cloud pour l’Algérie et la région MENA. Déploiement Docker simple, interface conviviale trilingue, import/export de packages, piste d’audit complète et base de données simple (PostgreSQL ou SQL Server) — facturée en DZD.',
     ctaDemo: 'Voir la démo live',
     ctaStart: 'Démarrer',
     highlights: [
@@ -272,6 +272,11 @@ export const landingFr: LandingTranslations = {
         competitor: 'Interface multilingue ; les formulaires personnalisés demandent souvent des ajustements RTL',
       },
       {
+        criterion: 'Déploiement, Import/Export & Audit',
+        tamam: 'Déploiement Docker simple, import/export .tamam.json, piste d’audit immuable et base simple PostgreSQL / SQL Server',
+        competitor: 'Administration tenant Cloud, solutions Dataverse ALM et options d’audit dédiées',
+      },
+      {
         criterion: 'Support & Contractualisation locale',
         tamam: 'Contractualisation en Algérie en DZD et support d’ingénierie régional',
         competitor: 'Facturation internationale en USD et niveaux de support Cloud globaux',
@@ -328,7 +333,7 @@ export const landingFr: LandingTranslations = {
           'Tout Professional, montée en charge illimitée',
           'Déploiement On-Premise isolé (air-gapped)',
           'Brokers ERP/SOAP sur mesure & marque blanche',
-          'Support régional dédié & pack migration K2',
+          'Support régional dédié & pack d’accompagnement',
           'SLA contractuel et dossier d’audit sécurité',
         ],
       },
@@ -431,9 +436,9 @@ export const landingFr: LandingTranslations = {
     subtitle: 'Les réponses aux questions clés des équipes IT et métiers avant un pilote.',
     items: [
       {
-        question: 'Comment Tamam se compare-t-il à Nintex K2 pour une équipe déjà formée ?',
+        question: 'Comment Tamam se compare-t-il à Microsoft Power Platform ?',
         answer:
-          'Tamam reprend les concepts éprouvés — workflows visuels, SmartObjects, SmartForms et Task Center — tout en apportant une stack moderne .NET 10 + React, PostgreSQL et l’Arabe RTL natif.',
+          'Tamam réunit workflows visuels, formulaires dynamiques, Tamam Objects et un Task Center convivial dans une plateforme auto-hébergée (.NET 10 + React) — avec déploiement facile, import/export de packages, audit complet, base PostgreSQL ou SQL Server simple et Arabe RTL natif sans dépendance Cloud.',
       },
       {
         question: 'Peut-on tester la plateforme sans installation ?',
