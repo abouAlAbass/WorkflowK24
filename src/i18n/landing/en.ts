@@ -86,61 +86,63 @@ export const landingEn: LandingTranslations = {
     ],
   },
   features: {
-    eyebrow: 'Core Platform',
-    title: 'Everything you need to model, run, and govern business processes',
+    eyebrow: 'Standalone Business Platform',
+    title: 'Build and run complete business systems—not just approval routing',
     subtitle:
-      'Four tightly integrated engines working together—from visual process orchestration to dynamic data-bound forms.',
+      'Combine Tamam Objects, Tamam Forms, and the Workflow Engine to run full end-to-end applications without a separate ERP or custom backend.',
+    standaloneMessage:
+      'More than an approval engine: build and run complete business systems end-to-end with Tamam Forms and Tamam Objects.',
     items: [
+      {
+        id: 'objects',
+        tag: 'Reusable Data Layer',
+        title: 'Tamam Objects (Entities & Data Models)',
+        description:
+          'Model your business entities, relationships, and versioned schemas directly in Tamam—creating a reusable data layer without writing custom backend APIs.',
+        bullets: [
+          'Versioned business entities (SmartObject@Version) & relationships',
+          'Internal JSON/JSONB storage or live SQL, REST, and SharePoint bindings',
+          'Paginated lookups, schema discovery, and contract validation',
+          'Zero separate ERP or custom backend required to persist business data',
+        ],
+      },
+      {
+        id: 'forms',
+        tag: 'UI, Rules & Views',
+        title: 'Tamam Forms (Dynamic Forms & Views)',
+        description:
+          'Design dynamic forms, master-detail views, validation rules, and operational lists/dashboards bound directly to Tamam Objects.',
+        bullets: [
+          'Drag-and-drop builder: People Picker, Signature, Lookup, Repeater',
+          'JSONLogic validation, conditional visibility & calculated fields',
+          'Master-detail views, Service Portal lists, drafts & attachments',
+          'Atomic submission (Idempotency-Key) & native RTL/LTR mirroring',
+        ],
+      },
       {
         id: 'engine',
         tag: 'Orchestration',
         title: 'Visual Workflow Engine',
         description:
-          'Model complex approval chains, automated actions, and sub-processes on an interactive visual canvas with immutable versioning.',
+          'Automate end-to-end business logic, state transitions, and sub-processes on an interactive canvas with immutable versioning.',
         bullets: [
-          'Triggers: Manual, Form, CRON schedule, HMAC Webhooks',
+          'Triggers: Manual, Tamam Form, CRON schedule, HMAC Webhooks',
           'Conditional branching (AND/OR), parallel split & join',
-          'Timers, SLA escalations, and hierarchical Stage sub-workflows',
+          'Timers, SetVariable expressions & hierarchical Stage sub-workflows',
           'Immutable version history & real-time ViewFlow execution trace',
         ],
       },
       {
         id: 'tasks',
-        tag: 'Human Collaboration',
-        title: 'Workflow Tasks & SLAs',
+        tag: 'Human Tasks & SLA',
+        title: 'Task Center, SLAs & Escalations',
         description:
-          'Empower managers and teams with a unified Task Center featuring delegation, quorum slots, and deadline tracking.',
+          'Coordinate teams inside a unified Task Center with delegation, quorum slots, automated reminders, and multi-level escalations.',
         bullets: [
           'Role, group, or dynamic user task assignments',
           'Delegation, reassignment, claim/release & Out-of-Office rules',
-          'Automated SLA reminders and multi-level escalations',
+          'Automated SLA timers, reminders, and escalation paths',
           'Full audit trail and optimistic concurrency protection',
-        ],
-      },
-      {
-        id: 'formBuilder',
-        tag: 'No-Code UI',
-        title: 'Drag & Drop Form Builder',
-        description:
-          'Build enterprise-grade forms in minutes using reusable controls, conditional visibility, and JSONLogic validation rules.',
-        bullets: [
-          'Rich controls: People Picker, Signature, Lookup, Repeater',
-          'Conditional show/hide, read-only, and calculated fields',
-          'Versioned form lifecycle (Draft, Published, Archived)',
-          'Responsive layout with native RTL/LTR mirroring',
-        ],
-      },
-      {
-        id: 'formEngine',
-        tag: 'Runtime',
-        title: 'Dynamic Form Engine',
-        description:
-          'Render published forms inside the Service Portal or Task Inbox with live data binding and atomic workflow submission.',
-        bullets: [
-          'Two-way SmartObject data binding & paginated lookups',
-          'Draft saving and secure attachment uploads (magic-byte check)',
-          'Atomic submission with Idempotency-Key protection',
-          'Server-side rule evaluation and sensitive data masking',
         ],
       },
     ],
@@ -391,40 +393,52 @@ export const landingEn: LandingTranslations = {
     ],
   },
   useCases: {
-    eyebrow: 'Enterprise Use Cases',
-    title: 'Built for high-impact operational workflows',
+    eyebrow: 'Standalone Business Applications',
+    title: 'Run complete business systems end-to-end on Tamam',
     subtitle:
-      'Replace scattered emails, paper sign-offs, and Excel trackers with auditable digital processes.',
+      'Go beyond simple approval routing: model entities in Tamam Objects, build master-detail screens and lists in Tamam Forms, and automate tasks & SLAs in one standalone platform.',
     items: [
       {
         id: 'leave',
-        sector: 'HR & Operations',
-        title: 'Leave & Expense Approvals',
-        description: 'Multi-level manager sign-off, automatic balance checks, delegation during absence, and payroll export.',
+        sector: 'HRIS & Operations',
+        title: 'Full Leave, Expense & Employee Portal',
+        description:
+          'Employee entities & balances in Tamam Objects, self-service dashboards and master-detail claims in Tamam Forms, plus multi-level SLA approvals.',
       },
       {
         id: 'purchase',
-        sector: 'Finance & Procurement',
-        title: 'Purchase Requests (CAPEX/OPEX)',
-        description: 'Budget-threshold routing, parallel finance & technical reviews, and ERP purchase order creation.',
+        sector: 'Procurement & Finance',
+        title: 'End-to-End Procurement & Vendor System',
+        description:
+          'Vendor catalogs, purchase orders, and line-item repeaters managed standalone in Tamam Objects & Forms—with budget routing and ERP sync when needed.',
       },
       {
         id: 'onboarding',
-        sector: 'HR & IT',
-        title: 'Employee & Contractor Onboarding',
-        description: 'Coordinate HR paperwork, Active Directory provisioning, badge access, and equipment delivery.',
+        sector: 'HR & IT Service Desk',
+        title: 'Employee Lifecycle & Asset Tracking',
+        description:
+          'Track personnel records, IT equipment inventories, access requests, and parallel provisioning checklists in one unified application.',
       },
       {
         id: 'incident',
-        sector: 'IT & Quality',
-        title: 'Incident & Change Management',
-        description: 'Structured triage, SLA timers, escalation alerts, and root-cause audit logs.',
+        sector: 'ITSM & Quality',
+        title: 'Incident, Change & Non-Conformity System',
+        description:
+          'Structured ticket entities, searchable lists, root-cause master-detail views, SLA countdowns, and automated escalation workflows.',
       },
       {
         id: 'documents',
         sector: 'Public Sector & Legal',
-        title: 'Document & Contract Validation',
-        description: 'Versioned attachments, electronic signature capture, and traceable approval trails.',
+        title: 'Case, Contract & Registry Management',
+        description:
+          'Full case dossiers with versioned attachments, electronic signatures, relational metadata in Tamam Objects, and auditable decision trails.',
+      },
+      {
+        id: 'operations',
+        sector: 'Custom Line-of-Business',
+        title: 'Bespoke Departmental Mini-ERPs',
+        description:
+          'Replace fragile spreadsheets and legacy Access/SharePoint apps with a complete, self-hosted business application—zero custom backend code.',
       },
     ],
     testimonialsTitle: 'Customer stories & pilot feedback',

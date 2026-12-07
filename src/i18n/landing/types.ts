@@ -1,5 +1,5 @@
 export interface LandingFeatureItem {
-  id: 'engine' | 'tasks' | 'formBuilder' | 'formEngine';
+  id: 'objects' | 'forms' | 'engine' | 'tasks';
   tag: string;
   title: string;
   description: string;
@@ -149,6 +149,7 @@ export interface LandingTranslations {
     eyebrow: string;
     title: string;
     subtitle: string;
+    standaloneMessage: string;
     items: LandingFeatureItem[];
   };
   howItWorks: {

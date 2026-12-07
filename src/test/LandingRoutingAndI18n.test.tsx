@@ -200,4 +200,41 @@ describe('Landing Routing, i18n, Pricing & Modal Suppression', () => {
       })
     ).toBeInTheDocument();
   });
+
+  it('emphasizes standalone end-to-end business systems with Tamam Forms and Tamam Objects across EN, FR, and AR', () => {
+    const onNavigate = vi.fn();
+    render(<LandingPage onNavigateToWorkspace={onNavigate} />);
+
+    // EN
+    expect(
+      screen.getByText(
+        'More than an approval engine: build and run complete business systems end-to-end with Tamam Forms and Tamam Objects.'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText('Tamam Objects (Entities & Data Models)')).toBeInTheDocument();
+    expect(screen.getByText('Tamam Forms (Dynamic Forms & Views)')).toBeInTheDocument();
+    expect(screen.getByText('Bespoke Departmental Mini-ERPs')).toBeInTheDocument();
+
+    // FR
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+    expect(
+      screen.getByText(
+        "Bien plus qu'un moteur de validation : faites tourner tout un système métier de bout en bout grâce à Tamam Forms et Tamam Objects."
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText('Tamam Objects (Entités & Modèles)')).toBeInTheDocument();
+    expect(screen.getByText('Tamam Forms (Formulaires & Vues)')).toBeInTheDocument();
+    expect(screen.getByText('Mini-ERP Départementaux Sur Mesure')).toBeInTheDocument();
+
+    // AR
+    fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
+    expect(
+      screen.getByText(
+        'أكثر من مجرد محرك موافقات: شغّل نظام عمل متكاملاً من البداية إلى النهاية بفضل نماذج تمام (Tamam Forms) وكائنات تمام (Tamam Objects).'
+      )
+    ).toBeInTheDocument();
+    expect(screen.getByText('كائنات تمام (Tamam Objects)')).toBeInTheDocument();
+    expect(screen.getByText('نماذج تمام (Tamam Forms)')).toBeInTheDocument();
+    expect(screen.getByText('أنظمة ERP مصغرة حسب الطلب للأقسام')).toBeInTheDocument();
+  });
 });

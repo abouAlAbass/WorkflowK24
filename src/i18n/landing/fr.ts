@@ -86,61 +86,63 @@ export const landingFr: LandingTranslations = {
     ],
   },
   features: {
-    eyebrow: 'Cœur de Plateforme',
-    title: 'Tout pour modéliser, exécuter et piloter vos processus',
+    eyebrow: 'Plateforme Métier Autonome',
+    title: 'Construisez et exécutez tout un système métier, pas seulement des validations',
     subtitle:
-      'Quatre moteurs unifiés de bout en bout, de l’orchestration visuelle jusqu’au rendu dynamique des formulaires.',
+      'Associez Tamam Objects, Tamam Forms et le moteur de workflow pour faire tourner des applications complètes de bout en bout, sans ERP séparé ni backend sur mesure.',
+    standaloneMessage:
+      "Bien plus qu'un moteur de validation : faites tourner tout un système métier de bout en bout grâce à Tamam Forms et Tamam Objects.",
     items: [
+      {
+        id: 'objects',
+        tag: 'Couche Données Réutilisable',
+        title: 'Tamam Objects (Entités & Modèles)',
+        description:
+          'Modélisez vos entités métier, relations et schémas versionnés directement dans Tamam — une couche de données réutilisable sans développer de backend sur mesure.',
+        bullets: [
+          'Entités métier versionnées (SmartObject@Version) et relations',
+          'Stockage interne JSON/JSONB ou liaisons SQL, REST et SharePoint',
+          'Lookups paginés, découverte de schéma et validation de contrat',
+          'Aucun ERP séparé ni API dédiée requis pour persister vos données',
+        ],
+      },
+      {
+        id: 'forms',
+        tag: 'UI, Règles & Vues',
+        title: 'Tamam Forms (Formulaires & Vues)',
+        description:
+          'Créez des formulaires dynamiques, vues maître-détail, règles de validation et listes/tableaux de bord directement reliés à Tamam Objects.',
+        bullets: [
+          'Builder glisser-déposer : Annuaire, Signature, Lookup, Répéteur',
+          'Règles JSONLogic, visibilité conditionnelle et champs calculés',
+          'Vues maître-détail, listes Portail de Services, brouillons et PJ',
+          'Soumission atomique (Idempotency-Key) et miroir RTL/LTR natif',
+        ],
+      },
       {
         id: 'engine',
         tag: 'Orchestration',
         title: 'Moteur de Workflow Visuel',
         description:
-          'Modélisez vos circuits de validation, actions automatiques et sous-processus sur un canevas interactif avec versionning immuable.',
+          'Automatisez votre logique métier de bout en bout, transitions d’état et sous-processus sur un canevas interactif avec versionning immuable.',
         bullets: [
-          'Déclencheurs : Manuel, Formulaire, CRON, Webhooks HMAC',
+          'Déclencheurs : Manuel, Tamam Form, CRON, Webhooks HMAC',
           'Branchements conditionnels (ET/OU) et parallélisme Fork/Join',
-          'Timers, escalades SLA et sous-workflows hiérarchiques Stage',
+          'Timers, expressions SetVariable et sous-workflows Stage',
           'Historique immuable et suivi temps réel ViewFlow',
         ],
       },
       {
         id: 'tasks',
-        tag: 'Collaboration Humaine',
-        title: 'Tâches & Pilotage SLA',
+        tag: 'Tâches Humaines & SLA',
+        title: 'Centre de Tâches, SLA & Escalades',
         description:
-          'Offrez aux managers un centre de tâches unifié avec délégation, quorum d’approbation et suivi des échéances.',
+          'Pilotez vos équipes depuis un Task Center unifié avec délégation, quorum d’approbation, rappels automatiques et escalades multi-niveaux.',
         bullets: [
           'Assignation par utilisateur, rôle ou règle dynamique',
           'Délégation, réassignation, prise en charge et absence (OOO)',
           'Rappels automatiques et escalades SLA multi-niveaux',
           'Traçabilité complète et protection contre les conflits d’édition',
-        ],
-      },
-      {
-        id: 'formBuilder',
-        tag: 'Interface No-Code',
-        title: 'Form Builder Glisser-Déposer',
-        description:
-          'Créez des formulaires d’entreprise en quelques minutes avec composants réutilisables et règles conditionnelles JSONLogic.',
-        bullets: [
-          'Contrôles riches : Sélecteur annuaire, Signature, Lookup, Répéteur',
-          'Visibilité conditionnelle, lecture seule et champs calculés',
-          'Cycle de vie versionné (Brouillon, Publié, Archivé)',
-          'Mise en page responsive avec miroir RTL/LTR natif',
-        ],
-      },
-      {
-        id: 'formEngine',
-        tag: 'Exécution',
-        title: 'Moteur de Formulaires Dynamique',
-        description:
-          'Affichez vos formulaires publiés dans le Portail de Services ou la boîte de tâches avec liaison de données et soumission atomique.',
-        bullets: [
-          'Liaison bidirectionnelle SmartObject et listes paginées',
-          'Sauvegarde de brouillons et pièces jointes sécurisées',
-          'Soumission atomique protégée par Idempotency-Key',
-          'Validation côté serveur et masquage des données sensibles',
         ],
       },
     ],
@@ -391,40 +393,52 @@ export const landingFr: LandingTranslations = {
     ],
   },
   useCases: {
-    eyebrow: 'Cas d’Usage Entreprise',
-    title: 'Conçu pour les processus à fort impact opérationnel',
+    eyebrow: 'Applications Métiers Autonomes',
+    title: 'Faites tourner des systèmes métiers complets sur Tamam',
     subtitle:
-      'Remplacez les validations par e-mail, parapheurs papier et fichiers Excel par des circuits traçables.',
+      'Dépassez le simple routage d’approbations : modélisez vos entités dans Tamam Objects, assemblez vos écrans maître-détail et listes dans Tamam Forms, et orchestrez tâches et SLA dans une plateforme autonome.',
     items: [
       {
         id: 'leave',
-        sector: 'RH & Opérations',
-        title: 'Congés & Notes de frais',
-        description: 'Validation hiérarchique multi-niveaux, contrôle de solde, délégation en cas d’absence et export paie.',
+        sector: 'SIRH & Opérations',
+        title: 'Portail Complet Congés, Frais & Salariés',
+        description:
+          'Entités collaborateurs et soldes dans Tamam Objects, tableaux de bord et demandes maître-détail dans Tamam Forms, avec validations SLA multi-niveaux.',
       },
       {
         id: 'purchase',
-        sector: 'Finance & Achats',
-        title: 'Demandes d’achat (CAPEX/OPEX)',
-        description: 'Routage selon seuils budgétaires, revues parallèles finance/technique et création de commande ERP.',
+        sector: 'Achats & Finance',
+        title: 'Système Achats & Fournisseurs de Bout en Bout',
+        description:
+          'Référentiel fournisseurs, demandes CAPEX/OPEX et lignes répéteur gérés de façon autonome dans Tamam Objects & Forms, avec routage budgétaire.',
       },
       {
         id: 'onboarding',
-        sector: 'RH & IT',
-        title: 'Onboarding Collaborateurs & Prestataires',
-        description: 'Coordination dossier RH, création de compte Active Directory, badge d’accès et dotation matériel.',
+        sector: 'RH & Support IT',
+        title: 'Cycle de Vie Collaborateur & Parc Matériel',
+        description:
+          'Suivi des dossiers du personnel, inventaire des équipements IT, demandes d’accès et listes de tâches parallèles dans une application unifiée.',
       },
       {
         id: 'incident',
-        sector: 'IT & Qualité',
-        title: 'Gestion des Incidents & Changements',
-        description: 'Qualification structurée, chronomètres SLA, alertes d’escalade et journal d’audit complet.',
+        sector: 'ITSM & Qualité',
+        title: 'Gestion des Incidents, Changements & Non-Conformités',
+        description:
+          'Entités tickets structurées, listes filtrables, vues maître-détail d’analyse, chronomètres SLA et escalades automatiques.',
       },
       {
         id: 'documents',
         sector: 'Secteur Public & Juridique',
-        title: 'Parapheur & Validation Documentaire',
-        description: 'Pièces jointes versionnées, capture de signature et traçabilité réglementaire des approbations.',
+        title: 'Gestion de Dossiers, Contrats & Parapheur',
+        description:
+          'Dossiers complets avec pièces jointes versionnées, signature électronique, métadonnées relationnelles Tamam Objects et piste d’audit.',
+      },
+      {
+        id: 'operations',
+        sector: 'Métiers Spécifiques',
+        title: 'Mini-ERP Départementaux Sur Mesure',
+        description:
+          'Remplacez vos fichiers Excel fragiles et anciennes apps Access/SharePoint par une application métier auto-hébergée complète, sans code backend.',
       },
     ],
     testimonialsTitle: 'Retours pilotes & témoignages',
