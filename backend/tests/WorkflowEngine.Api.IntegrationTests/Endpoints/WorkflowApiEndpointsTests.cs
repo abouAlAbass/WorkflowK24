@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using WorkflowEngine.Api.Endpoints;
+using WorkflowEngine.Api.IntegrationTests.Infrastructure;
 using WorkflowEngine.Infrastructure.Persistence;
 using Xunit;
 
@@ -16,14 +17,13 @@ namespace WorkflowEngine.Api.IntegrationTests.Endpoints;
 
 public class TestWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly string _testDbName = $"WorkflowEngineTestDb_{Guid.NewGuid():N}";
+    private TestDatabaseLease? _dbLease;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseSetting("Database:Provider", "SqlServer");
-        builder.UseSetting(
-            "Database:ConnectionString",
-            $"Server=(localdb)\\mssqllocaldb;Database={_testDbName};Trusted_Connection=True;MultipleActiveResultSets=true");
+        var lease = _dbLease ?? throw new InvalidOperationException("Call InitializeAsync() before creating a client.");
+        builder.UseSetting("Database:Provider", lease.Provider);
+        builder.UseSetting("Database:ConnectionString", lease.ConnectionString);
         builder.UseSetting("RateLimiting:AuthPermitLimit", "500");
         // Existing suites authenticate as adel.sebti; make it the principal admin in the test host.
         builder.UseSetting("Seed:PrimaryAdmin:Email", "adel.sebti@corp.internal");
@@ -35,22 +35,18 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>, IAsyncL
         });
     }
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public async Task InitializeAsync()
+    {
+        _dbLease ??= await TestDatabaseHarness.CreateIsolatedDatabaseAsync("api");
+    }
 
     public new async Task DisposeAsync()
     {
-        try
-        {
-            using var scope = Services.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
-            await db.Database.EnsureDeletedAsync();
-        }
-        catch
-        {
-            // Ignore cleanup exceptions if host was never initialized
-        }
-
         await base.DisposeAsync();
+        if (_dbLease is not null)
+        {
+            await _dbLease.DisposeAsync();
+        }
     }
 }
 

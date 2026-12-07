@@ -517,6 +517,8 @@ export const landingEn: LandingTranslations = {
     ctaStart: 'Access platform',
     brandDesc:
       'Enterprise BPM, SmartForms, and process automation platform—sovereign, trilingual, and built for modern organizations.',
+    brandSignature:
+      'Tamam (تمام) — From the Arabic for seamless fulfilment: the quiet certainty that every workflow runs its full course, with nothing left hanging.',
     columns: {
       product: {
         title: 'Platform',

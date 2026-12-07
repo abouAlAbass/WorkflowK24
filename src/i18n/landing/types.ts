@@ -221,6 +221,7 @@ export interface LandingTranslations {
     ctaDemo: string;
     ctaStart: string;
     brandDesc: string;
+    brandSignature: string;
     columns: {
       product: { title: string; links: { label: string; href: string }[] };
       resources: { title: string; links: { label: string; href: string }[] };

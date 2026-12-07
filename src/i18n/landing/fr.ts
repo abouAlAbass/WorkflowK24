@@ -517,6 +517,8 @@ export const landingFr: LandingTranslations = {
     ctaStart: 'Accéder à la plateforme',
     brandDesc:
       'Plateforme BPM, SmartForms et automatisation des processus — souveraine, trilingue et pensée pour les entreprises modernes.',
+    brandSignature:
+      'Tamam (تمام) — De l’arabe signifiant l’accomplissement sans reste : la certitude tranquille d’un processus mené à terme, sans rien laisser en suspens.',
     columns: {
       product: {
         title: 'Plateforme',

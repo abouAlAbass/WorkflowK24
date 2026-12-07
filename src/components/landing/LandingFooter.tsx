@@ -26,6 +26,28 @@ function resolvePlaceholderHref(rawHref: string): string {
   }
 }
 
+function renderBrandSignature(signature: string): React.ReactNode {
+  const token = 'تمام';
+  if (!signature.includes(`(${token})`)) {
+    return signature;
+  }
+
+  const idx = signature.indexOf(token);
+  return (
+    <>
+      {signature.slice(0, idx)}
+      <span
+        lang="ar"
+        dir="rtl"
+        className="not-italic font-medium text-[var(--ld-canvas-brass)]"
+      >
+        {token}
+      </span>
+      {signature.slice(idx + token.length)}
+    </>
+  );
+}
+
 export const LandingFooter: React.FC<LandingFooterProps> = ({
   t,
   onOpenDemo,
@@ -115,6 +137,18 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
               </ul>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Brand Signature */}
+      <div className="border-t border-slate-800/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 text-start">
+          <p
+            data-testid="landing-brand-signature"
+            className="border-s-2 border-[var(--ld-canvas-brass)]/60 ps-3.5 text-xs sm:text-[13px] leading-relaxed text-slate-300/90 max-w-3xl italic rtl:not-italic"
+          >
+            {renderBrandSignature(t.brandSignature)}
+          </p>
         </div>
       </div>
 

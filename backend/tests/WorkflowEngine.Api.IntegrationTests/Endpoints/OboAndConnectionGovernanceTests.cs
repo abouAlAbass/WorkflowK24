@@ -20,6 +20,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using WorkflowEngine.Api.Auth;
 using WorkflowEngine.Api.Endpoints;
+using WorkflowEngine.Api.IntegrationTests.Infrastructure;
 using WorkflowEngine.Application.Common.Interfaces;
 using WorkflowEngine.Application.Features.Connections.DTOs;
 using WorkflowEngine.Application.Services.Security;
@@ -209,7 +210,7 @@ public sealed class RecordingHttpConnectorTransport : IHttpConnectorTransport
 
 public class OboGovernanceTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly string _testDbName = $"WorkflowEngineOboGovTestDb_{Guid.NewGuid():N}";
+    private TestDatabaseLease? _dbLease;
     private readonly string _tamamEnvironment;
 
     public MockOboIdpHandler MockIdp { get; } = new();
@@ -226,10 +227,9 @@ public class OboGovernanceTestFactory : WebApplicationFactory<Program>, IAsyncLi
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseSetting("Database:Provider", "SqlServer");
-        builder.UseSetting(
-            "Database:ConnectionString",
-            $"Server=(localdb)\\mssqllocaldb;Database={_testDbName};Trusted_Connection=True;MultipleActiveResultSets=true");
+        var lease = _dbLease ?? throw new InvalidOperationException("Call InitializeAsync() before creating a client.");
+        builder.UseSetting("Database:Provider", lease.Provider);
+        builder.UseSetting("Database:ConnectionString", lease.ConnectionString);
         builder.UseSetting("RateLimiting:AuthPermitLimit", "500");
         builder.UseSetting("Seed:PrimaryAdmin:Email", "adel.sebti@corp.internal");
         builder.UseSetting("TAMAM_ENVIRONMENT", _tamamEnvironment);
@@ -259,22 +259,18 @@ public class OboGovernanceTestFactory : WebApplicationFactory<Program>, IAsyncLi
         });
     }
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public async Task InitializeAsync()
+    {
+        _dbLease ??= await TestDatabaseHarness.CreateIsolatedDatabaseAsync("obogov");
+    }
 
     public new async Task DisposeAsync()
     {
-        try
-        {
-            using var scope = Services.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
-            await db.Database.EnsureDeletedAsync();
-        }
-        catch
-        {
-            // Ignore cleanup errors
-        }
-
         await base.DisposeAsync();
+        if (_dbLease is not null)
+        {
+            await _dbLease.DisposeAsync();
+        }
     }
 }
 
@@ -651,15 +647,8 @@ public class OboAndConnectionGovernanceTests : IClassFixture<OboGovernanceTestFa
     [Fact]
     public async Task Migration_AddOboTokensAndConnectionGovernance_IsReversibleUpAndDown()
     {
-        var dbName = $"WorkflowEngineOboMigTest_{Guid.NewGuid():N}";
-        var connStr = $"Server=(localdb)\\mssqllocaldb;Database={dbName};Trusted_Connection=True;MultipleActiveResultSets=true";
-
-        var options = new DbContextOptionsBuilder<WorkflowEngineDbContext>()
-            .UseSqlServer(connStr, sql => sql.MigrationsAssembly(typeof(WorkflowEngineDbContext).Assembly.FullName))
-            .Options;
-
-        await using var db = new WorkflowEngineDbContext(options);
-        try
+        await using var dbLease = await TestDatabaseHarness.CreateIsolatedDatabaseAsync("obomig");
+        await using var db = new WorkflowEngineDbContext(dbLease.CreateDbContextOptions());
         {
             var migrator = db.GetInfrastructure().GetRequiredService<IMigrator>();
 
@@ -701,10 +690,6 @@ public class OboAndConnectionGovernanceTests : IClassFixture<OboGovernanceTestFa
             tablesReUp.Should().Contain("ExternalUserTokens");
             tablesReUp.Should().Contain("ConnectionEnvironmentConfigs");
             tablesReUp.Should().Contain("ConnectionUsageLogs");
-        }
-        finally
-        {
-            await db.Database.EnsureDeletedAsync();
         }
     }
 

@@ -20,6 +20,7 @@ using WorkflowEngine.Api.Auth;
 using WorkflowEngine.Api.Endpoints;
 using WorkflowEngine.Application.Services.Security;
 using WorkflowEngine.Domain.Entities;
+using WorkflowEngine.Api.IntegrationTests.Infrastructure;
 using WorkflowEngine.Infrastructure.Persistence;
 using Xunit;
 
@@ -237,7 +238,7 @@ public sealed class MockOidcIdpHandler : HttpMessageHandler
 
 public class ExternalOidcTestWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly string _testDbName = $"WorkflowEngineOidcTestDb_{Guid.NewGuid():N}";
+    private TestDatabaseLease? _dbLease;
 
     public MockOidcIdpHandler MockIdp { get; } = new();
     public OidcTestDnsResolver DnsResolver { get; } = new();
@@ -245,10 +246,9 @@ public class ExternalOidcTestWebApplicationFactory : WebApplicationFactory<Progr
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseSetting("Database:Provider", "SqlServer");
-        builder.UseSetting(
-            "Database:ConnectionString",
-            $"Server=(localdb)\\mssqllocaldb;Database={_testDbName};Trusted_Connection=True;MultipleActiveResultSets=true");
+        var lease = _dbLease ?? throw new InvalidOperationException("Call InitializeAsync() before creating a client.");
+        builder.UseSetting("Database:Provider", lease.Provider);
+        builder.UseSetting("Database:ConnectionString", lease.ConnectionString);
         builder.UseSetting("RateLimiting:AuthPermitLimit", "500");
         builder.UseSetting("Seed:PrimaryAdmin:Email", "adel.sebti@corp.internal");
         builder.UseSetting("Auth:FrontendBaseUrl", "http://localhost:5173");
@@ -268,22 +268,18 @@ public class ExternalOidcTestWebApplicationFactory : WebApplicationFactory<Progr
         });
     }
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public async Task InitializeAsync()
+    {
+        _dbLease ??= await TestDatabaseHarness.CreateIsolatedDatabaseAsync("oidc");
+    }
 
     public new async Task DisposeAsync()
     {
-        try
-        {
-            using var scope = Services.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
-            await db.Database.EnsureDeletedAsync();
-        }
-        catch
-        {
-            // Ignore cleanup errors
-        }
-
         await base.DisposeAsync();
+        if (_dbLease is not null)
+        {
+            await _dbLease.DisposeAsync();
+        }
     }
 }
 

@@ -237,4 +237,33 @@ describe('Landing Routing, i18n, Pricing & Modal Suppression', () => {
     expect(screen.getByText('نماذج تمام (Tamam Forms)')).toBeInTheDocument();
     expect(screen.getByText('أنظمة ERP مصغرة حسب الطلب للأقسام')).toBeInTheDocument();
   });
+
+  it('renders the Tamam brand signature in the footer with bidirectional isolation across EN, FR, and AR', () => {
+    const onNavigate = vi.fn();
+    render(<LandingPage onNavigateToWorkspace={onNavigate} />);
+
+    // EN
+    const sigEn = screen.getByTestId('landing-brand-signature');
+    expect(sigEn).toHaveTextContent(
+      'Tamam (تمام) — From the Arabic for seamless fulfilment: the quiet certainty that every workflow runs its full course, with nothing left hanging.'
+    );
+    const arSpanEn = sigEn.querySelector('span[lang="ar"][dir="rtl"]');
+    expect(arSpanEn).toHaveTextContent('تمام');
+
+    // FR
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+    const sigFr = screen.getByTestId('landing-brand-signature');
+    expect(sigFr).toHaveTextContent(
+      'Tamam (تمام) — De l’arabe signifiant l’accomplissement sans reste : la certitude tranquille d’un processus mené à terme, sans rien laisser en suspens.'
+    );
+    const arSpanFr = sigFr.querySelector('span[lang="ar"][dir="rtl"]');
+    expect(arSpanFr).toHaveTextContent('تمام');
+
+    // AR
+    fireEvent.click(screen.getByRole('button', { name: 'العربية' }));
+    const sigAr = screen.getByTestId('landing-brand-signature');
+    expect(sigAr).toHaveTextContent(
+      'تمام — من تمام الأمر وإحكامه: اليقين الهادئ بأنّ كل مسارٍ يبلغ غايته دون نقصان أو تعليق.'
+    );
+  });
 });

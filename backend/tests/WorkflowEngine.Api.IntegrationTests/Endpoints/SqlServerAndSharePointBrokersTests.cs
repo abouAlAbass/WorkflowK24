@@ -16,6 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using WorkflowEngine.Api.Endpoints;
+using WorkflowEngine.Api.IntegrationTests.Infrastructure;
 using WorkflowEngine.Application.Common.Exceptions;
 using WorkflowEngine.Application.Common.Interfaces;
 using WorkflowEngine.Application.Features.Connections.DTOs;
@@ -185,7 +186,7 @@ public sealed class StubSharePointHttpMessageHandler : HttpMessageHandler
 
 public class SqlServerAndSharePointTestFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly string _testDbName = $"WorkflowEngineSqlSpTestDb_{Guid.NewGuid():N}";
+    private TestDatabaseLease? _dbLease;
 
     public FakeSqlServerCommandRunner SqlServerRunner { get; } = new();
     public ConfigurableDnsResolver DnsResolver { get; } = new();
@@ -194,10 +195,9 @@ public class SqlServerAndSharePointTestFactory : WebApplicationFactory<Program>,
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseSetting("Database:Provider", "SqlServer");
-        builder.UseSetting(
-            "Database:ConnectionString",
-            $"Server=(localdb)\\mssqllocaldb;Database={_testDbName};Trusted_Connection=True;MultipleActiveResultSets=true");
+        var lease = _dbLease ?? throw new InvalidOperationException("Call InitializeAsync() before creating a client.");
+        builder.UseSetting("Database:Provider", lease.Provider);
+        builder.UseSetting("Database:ConnectionString", lease.ConnectionString);
         builder.UseSetting("RateLimiting:AuthPermitLimit", "500");
         builder.UseSetting("Seed:PrimaryAdmin:Email", "adel.sebti@corp.internal");
 
@@ -224,22 +224,18 @@ public class SqlServerAndSharePointTestFactory : WebApplicationFactory<Program>,
         });
     }
 
-    public Task InitializeAsync() => Task.CompletedTask;
+    public async Task InitializeAsync()
+    {
+        _dbLease ??= await TestDatabaseHarness.CreateIsolatedDatabaseAsync("sqlsp");
+    }
 
     public new async Task DisposeAsync()
     {
-        try
-        {
-            using var scope = Services.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<WorkflowEngineDbContext>();
-            await db.Database.EnsureDeletedAsync();
-        }
-        catch
-        {
-            // Ignore cleanup errors
-        }
-
         await base.DisposeAsync();
+        if (_dbLease is not null)
+        {
+            await _dbLease.DisposeAsync();
+        }
     }
 }
 
@@ -661,15 +657,8 @@ public class SqlServerAndSharePointBrokersTests : IClassFixture<SqlServerAndShar
     [Fact]
     public async Task Migration_AddConnectionWriteGuardAndRowLimits_IsReversibleUpAndDown()
     {
-        string migrationTestDb = $"WorkflowEngineMigTestDb_{Guid.NewGuid():N}";
-        string connStr = $"Server=(localdb)\\mssqllocaldb;Database={migrationTestDb};Trusted_Connection=True;MultipleActiveResultSets=true";
-
-        var options = new DbContextOptionsBuilder<WorkflowEngineDbContext>()
-            .UseSqlServer(connStr, sql => sql.MigrationsAssembly(typeof(WorkflowEngineDbContext).Assembly.FullName))
-            .Options;
-
-        await using var db = new WorkflowEngineDbContext(options);
-        try
+        await using var dbLease = await TestDatabaseHarness.CreateIsolatedDatabaseAsync("mig");
+        await using var db = new WorkflowEngineDbContext(dbLease.CreateDbContextOptions());
         {
             var migrator = db.GetService<IMigrator>();
             var allMigrations = db.Database.GetMigrations().ToList();
@@ -681,33 +670,32 @@ public class SqlServerAndSharePointBrokersTests : IClassFixture<SqlServerAndShar
 
             // 1. Migrate UP to AddConnectionWriteGuardAndRowLimits
             await migrator.MigrateAsync(targetMigration);
-            var colsAfterUp = await GetConnectionColumnNamesAsync(connStr);
+            var colsAfterUp = await GetConnectionColumnNamesAsync(db);
             colsAfterUp.Should().Contain("AllowWrite");
             colsAfterUp.Should().Contain("MaxRows");
 
             // 2. Migrate DOWN to previous migration
             await migrator.MigrateAsync(previousMigration);
-            var colsAfterDown = await GetConnectionColumnNamesAsync(connStr);
+            var colsAfterDown = await GetConnectionColumnNamesAsync(db);
             colsAfterDown.Should().NotContain("AllowWrite");
             colsAfterDown.Should().NotContain("MaxRows");
 
             // 3. Re-apply UP to verify full idempotent reversibility
             await migrator.MigrateAsync(targetMigration);
-            var colsAfterReUp = await GetConnectionColumnNamesAsync(connStr);
+            var colsAfterReUp = await GetConnectionColumnNamesAsync(db);
             colsAfterReUp.Should().Contain("AllowWrite");
             colsAfterReUp.Should().Contain("MaxRows");
         }
-        finally
-        {
-            await db.Database.EnsureDeletedAsync();
-        }
     }
 
-    private static async Task<List<string>> GetConnectionColumnNamesAsync(string connectionString)
+    private static async Task<List<string>> GetConnectionColumnNamesAsync(WorkflowEngineDbContext db)
     {
         var cols = new List<string>();
-        await using var conn = new SqlConnection(connectionString);
-        await conn.OpenAsync();
+        var conn = db.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open)
+        {
+            await conn.OpenAsync();
+        }
 
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Connections'";
