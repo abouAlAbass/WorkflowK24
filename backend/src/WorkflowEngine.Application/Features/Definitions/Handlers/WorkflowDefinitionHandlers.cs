@@ -23,19 +23,22 @@ public class WorkflowDefinitionHandlers
     private readonly ISmartObjectContractValidator? _smartObjectContractValidator;
     private readonly IParallelGraphValidator? _parallelGraphValidator;
     private readonly ISecretProtector? _secretProtector;
+    private readonly IWorkflowInstanceRepository? _instanceRepository;
 
     public WorkflowDefinitionHandlers(
         IWorkflowDefinitionRepository definitionRepository,
         IUnitOfWork unitOfWork,
         ISmartObjectContractValidator? smartObjectContractValidator = null,
         IParallelGraphValidator? parallelGraphValidator = null,
-        ISecretProtector? secretProtector = null)
+        ISecretProtector? secretProtector = null,
+        IWorkflowInstanceRepository? instanceRepository = null)
     {
         _definitionRepository = definitionRepository ?? throw new ArgumentNullException(nameof(definitionRepository));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _smartObjectContractValidator = smartObjectContractValidator;
         _parallelGraphValidator = parallelGraphValidator;
         _secretProtector = secretProtector;
+        _instanceRepository = instanceRepository;
     }
 
     public async Task<WorkflowDefinitionCreatedResult> Handle(CreateWorkflowDefinitionCommand command, CancellationToken ct)
@@ -70,6 +73,10 @@ public class WorkflowDefinitionHandlers
 
             _definitionRepository.Add(definition);
         }
+        else
+        {
+            definition.UpdateMetadata(command.Name, command.Description, command.Category);
+        }
 
         definition.UpdateTriggerConfig(resolvedTriggerConfigJson, resolvedCron);
 
@@ -82,7 +89,9 @@ public class WorkflowDefinitionHandlers
         var version = definition.AddVersion(
             command.GraphJson,
             command.CreatedBy,
-            "Version published via Visual Designer",
+            string.IsNullOrWhiteSpace(command.Changelog)
+                ? "Version published via Visual Designer"
+                : command.Changelog.Trim(),
             setActive: true);
 
         await _unitOfWork.SaveChangesAsync(ct);
@@ -140,7 +149,8 @@ public class WorkflowDefinitionHandlers
                 activeVersion?.GraphJson,
                 !string.IsNullOrWhiteSpace(d.WebhookSecretEncrypted),
                 d.CronExpression,
-                d.LastCronTriggeredAt);
+                d.LastCronTriggeredAt,
+                d.Versions.Count);
         }).ToList();
     }
 
@@ -163,7 +173,43 @@ public class WorkflowDefinitionHandlers
             activeVersion?.GraphJson,
             !string.IsNullOrWhiteSpace(definition.WebhookSecretEncrypted),
             definition.CronExpression,
-            definition.LastCronTriggeredAt);
+            definition.LastCronTriggeredAt,
+            definition.Versions.Count);
+    }
+
+    public async Task<IReadOnlyList<WorkflowVersionDto>?> Handle(GetWorkflowDefinitionVersionsQuery query, CancellationToken ct)
+    {
+        var definition = await _definitionRepository.GetByKeyWithVersionsAsync(query.WorkflowKey, ct);
+        if (definition == null) return null;
+
+        var activeCountsByVersionId = new Dictionary<int, int>();
+        if (_instanceRepository != null)
+        {
+            var instances = await _instanceRepository.GetAllAsync(null, ct);
+            foreach (var inst in instances)
+            {
+                if (string.Equals(inst.WorkflowKey, definition.WorkflowKey, StringComparison.OrdinalIgnoreCase) &&
+                    inst.Status != WorkflowEngine.Domain.Enums.WorkflowStatus.Completed &&
+                    inst.Status != WorkflowEngine.Domain.Enums.WorkflowStatus.Cancelled)
+                {
+                    activeCountsByVersionId[inst.VersionId] = activeCountsByVersionId.GetValueOrDefault(inst.VersionId) + 1;
+                }
+            }
+        }
+
+        return definition.Versions
+            .OrderByDescending(v => v.VersionNumber)
+            .Select(v => new WorkflowVersionDto(
+                v.VersionId,
+                v.DefinitionId,
+                v.VersionNumber,
+                v.GraphJson,
+                v.IsActive,
+                v.PublishedBy,
+                v.PublishedAt,
+                v.Changelog,
+                activeCountsByVersionId.GetValueOrDefault(v.VersionId)))
+            .ToList();
     }
 
     public async Task<bool> Handle(DeleteWorkflowDefinitionCommand command, CancellationToken ct)

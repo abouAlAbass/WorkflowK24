@@ -69,6 +69,16 @@ public static class DefinitionEndpoints
         .WithName("GetWorkflowDefinitionByKey")
         .WithSummary("Retrieves a workflow definition and active graph by its unique key.");
 
+        group.MapGet("/{key}/versions", async (string key, IMessageBus bus, CancellationToken ct) =>
+        {
+            var versions = await bus.InvokeAsync<IReadOnlyList<WorkflowVersionDto>?>(
+                new GetWorkflowDefinitionVersionsQuery(key), ct);
+
+            return versions != null ? Results.Ok(versions) : Results.NotFound();
+        })
+        .WithName("GetWorkflowDefinitionVersions")
+        .WithSummary("Lists all immutable published versions (active + legacy schemas) for a workflow definition.");
+
         group.MapDelete("/{key}", async (string key, IMessageBus bus, CancellationToken ct) =>
         {
             var deleted = await bus.InvokeAsync<bool>(

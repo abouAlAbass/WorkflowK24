@@ -397,11 +397,27 @@ export interface WorkflowSchema {
   }>;
 }
 
+export interface WorkflowVersionRecord {
+  versionId: number;
+  versionNumber: number;
+  graphJson: string;
+  isActive: boolean;
+  publishedBy: string;
+  publishedAt: string;
+  changelog?: string | null;
+  activeInstancesCount?: number;
+}
+
 export interface SavedWorkflowRecord {
   id: string;
   name: string;
   savedAt: string;
   schema: WorkflowSchema;
+  activeVersionNumber?: number;
+  versionsCount?: number;
+  category?: string;
+  description?: string;
+  versions?: WorkflowVersionRecord[];
 }
 
 export interface ExecutionLog {

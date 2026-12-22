@@ -18,14 +18,60 @@ import { EMPTY_HISTORY } from './graphHelpers';
 import { flattenStageGraph, validateWorkflowGraph } from './validationHelper';
 
 export const createDefinitionSlice: WorkflowSliceCreator<DefinitionSlice> = (set, get) => ({
+  studioMode: 'list',
+  activeWorkflowKey: null,
+  activeWorkflowVersion: 1,
+  activeWorkflowCategory: 'General',
   workflowName: 'Employee Onboarding Approval Workflow',
   workflowDescription: 'Tamam automated workflow for employee hiring & department head approval.',
   savedWorkflows: getInitialSavedWorkflows(),
   smartObjects: INITIAL_SMART_OBJECTS,
   smartObjectData: INITIAL_SMART_OBJECT_DATA,
 
+  openWorkflowList: () => set({ studioMode: 'list' }),
+
+  createNewWorkflow: (options) => {
+    const tpl = getWorkflowTemplate(options?.templateKey ?? 'empty');
+    const name = options?.name?.trim() || 'Nouveau Workflow';
+    const slug = name
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 36);
+    const newKey = `${slug || 'workflow'}-${Date.now().toString(36)}`;
+    set({
+      ...tpl,
+      studioMode: 'editor',
+      activeWorkflowKey: newKey,
+      activeWorkflowVersion: 0,
+      activeWorkflowCategory: options?.category?.trim() || 'General',
+      workflowName: name,
+      workflowDescription: options?.description ?? tpl.workflowDescription ?? '',
+      activeStageId: null,
+      stageStack: [],
+      ...EMPTY_HISTORY
+    });
+  },
+
+  editWorkflow: (id) => {
+    const record = get().savedWorkflows.find((r) => r.id === id);
+    if (!record) return;
+    get().importWorkflowJson(record.schema);
+    set({
+      studioMode: 'editor',
+      activeWorkflowKey: record.id,
+      activeWorkflowVersion: record.activeVersionNumber ?? (Number(record.schema.version) || 1),
+      activeWorkflowCategory: record.category || 'General',
+      workflowName: record.name,
+      workflowDescription: record.description ?? record.schema.description ?? ''
+    });
+  },
+
   setWorkflowName: (name) => set({ workflowName: name }),
   setWorkflowDescription: (desc) => set({ workflowDescription: desc }),
+  setActiveWorkflowCategory: (category) => set({ activeWorkflowCategory: category }),
 
   loadTemplate: (templateKey) => {
     const tpl = getWorkflowTemplate(templateKey);
@@ -35,11 +81,13 @@ export const createDefinitionSlice: WorkflowSliceCreator<DefinitionSlice> = (set
   exportWorkflowJson: () => {
     const state = get();
     const { rootNodes, rootEdges } = flattenStageGraph(state.nodes, state.edges, state.stageStack);
+    const key = state.activeWorkflowKey || `wf-${Date.now()}`;
+    const versionNum = Math.max(1, state.activeWorkflowVersion || 1);
 
     return {
-      id: `wf-${Date.now()}`,
+      id: key,
       name: state.workflowName,
-      version: '1.0.0',
+      version: `${versionNum}.0.0`,
       description: state.workflowDescription,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -94,17 +142,56 @@ export const createDefinitionSlice: WorkflowSliceCreator<DefinitionSlice> = (set
     }
   },
 
-  saveWorkflowToDb: (customName) => {
-    const schema = get().exportWorkflowJson();
+  saveWorkflowToDb: (customName, changelog) => {
+    const state = get();
+    const schema = state.exportWorkflowJson();
     if (customName) schema.name = customName;
+
+    const existing = state.savedWorkflows.find((r) => r.id === schema.id);
+    const prevVersions = existing?.versions && existing.versions.length > 0
+      ? existing.versions.map((v) => ({ ...v, isActive: false }))
+      : existing
+        ? [{
+            versionId: 1,
+            versionNumber: existing.activeVersionNumber || 1,
+            graphJson: JSON.stringify(existing.schema),
+            isActive: false,
+            publishedBy: 'studio',
+            publishedAt: existing.savedAt,
+            changelog: 'Version précédente',
+            activeInstancesCount: 0
+          }]
+        : [];
+
+    const nextVersionNumber = prevVersions.length > 0
+      ? Math.max(...prevVersions.map((v) => v.versionNumber)) + 1
+      : 1;
+    schema.version = `${nextVersionNumber}.0.0`;
+
+    const newVersionEntry = {
+      versionId: nextVersionNumber,
+      versionNumber: nextVersionNumber,
+      graphJson: JSON.stringify(schema),
+      isActive: true,
+      publishedBy: getWorkflowRepository().getAuthSession()?.user?.email || 'studio',
+      publishedAt: new Date().toISOString(),
+      changelog: changelog || (nextVersionNumber === 1 ? 'Version initiale' : `Publication v${nextVersionNumber}`),
+      activeInstancesCount: 0
+    };
+
     const record: SavedWorkflowRecord = {
       id: schema.id,
       name: schema.name,
-      savedAt: new Date().toLocaleTimeString() + ', ' + new Date().toLocaleDateString(),
-      schema
+      savedAt: new Date().toISOString(),
+      activeVersionNumber: nextVersionNumber,
+      versionsCount: prevVersions.length + 1,
+      category: state.activeWorkflowCategory || existing?.category || 'General',
+      description: state.workflowDescription,
+      schema,
+      versions: [newVersionEntry, ...prevVersions]
     };
 
-    const updated = [record, ...get().savedWorkflows.filter((r) => r.name !== schema.name)];
+    const updated = [record, ...state.savedWorkflows.filter((r) => r.id !== record.id)];
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     } catch (e) {
@@ -112,16 +199,36 @@ export const createDefinitionSlice: WorkflowSliceCreator<DefinitionSlice> = (set
     }
 
     getWorkflowRepository()
-      .saveDefinition(record)
+      .saveDefinition(record, changelog)
       .catch((err: unknown) => console.warn('Repository save definition error:', err));
 
-    set({ savedWorkflows: updated });
+    set({
+      savedWorkflows: updated,
+      activeWorkflowKey: record.id,
+      activeWorkflowVersion: nextVersionNumber
+    });
+    return record;
+  },
+
+  publishNewVersion: async (changelog) => {
+    const record = get().saveWorkflowToDb(undefined, changelog);
+    try {
+      const freshDefs = await getWorkflowRepository().getDefinitions();
+      if (freshDefs.length > 0) {
+        const refreshed = freshDefs.find((d) => d.id === record.id);
+        set({
+          savedWorkflows: freshDefs,
+          activeWorkflowVersion: refreshed?.activeVersionNumber ?? record.activeVersionNumber ?? 1
+        });
+      }
+    } catch {
+      // Keep optimistic state if refresh fails
+    }
     return record;
   },
 
   loadWorkflowFromDb: (id) => {
-    const record = get().savedWorkflows.find((r) => r.id === id);
-    if (record) get().importWorkflowJson(record.schema);
+    get().editWorkflow(id);
   },
 
   deleteWorkflowFromDb: (id) => {

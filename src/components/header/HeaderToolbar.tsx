@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Workflow, 
   Play, 
@@ -15,7 +16,8 @@ import {
   MoreHorizontal,
   CheckCircle2,
   Clock,
-  Package
+  Package,
+  ArrowLeft
 } from 'lucide-react';
 import { useWorkflowStore } from '../../hooks/useWorkflowStore';
 import { useTheme } from '../../hooks/useTheme';
@@ -34,6 +36,9 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
   const { 
     workflowName, 
     setWorkflowName, 
+    activeWorkflowKey,
+    activeWorkflowVersion,
+    openWorkflowList,
     isSimulating, 
     startSimulation, 
     stopSimulation, 
@@ -41,7 +46,7 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
     validateWorkflow,
     resetCanvas,
     savedWorkflows,
-    saveWorkflowToDb,
+    publishNewVersion,
     loadWorkflowFromDb,
     deleteWorkflowFromDb,
     appMode,
@@ -53,11 +58,26 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
   const [savedSuccessMsg, setSavedSuccessMsg] = useState(false);
   const [isOverflowOpen, setIsOverflowOpen] = useState(false);
   const [isSavedDbSubmenuOpen, setIsSavedDbSubmenuOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number } | null>(null);
   const [lastSavedTimestamp, setLastSavedTimestamp] = useState<string>(() => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
   const [isDirty, setIsDirty] = useState(false);
 
   const overflowMenuRef = useRef<HTMLDivElement>(null);
   const overflowButtonRef = useRef<HTMLButtonElement>(null);
+
+  const updateMenuPosition = useCallback(() => {
+    const btn = overflowButtonRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const menuWidth = 256;
+    const isRtl = document.documentElement.dir === 'rtl';
+    const rawLeft = isRtl ? rect.left : rect.right - menuWidth;
+    const clampedLeft = Math.max(8, Math.min(rawLeft, window.innerWidth - menuWidth - 8));
+    setMenuPos({
+      top: rect.bottom + 6,
+      left: clampedLeft
+    });
+  }, []);
 
   const validationIssues = validateWorkflow();
   const errorCount = validationIssues.filter(i => i.type === 'error').length;
@@ -70,15 +90,15 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
     setLastSavedTimestamp(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
   };
 
-  const handleQuickSave = () => {
-    saveWorkflowToDb();
+  const handleQuickSave = async () => {
+    await publishNewVersion();
     setSavedSuccessMsg(true);
     setIsDirty(false);
     setLastSavedTimestamp(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    setTimeout(() => setSavedSuccessMsg(false), 2000);
+    setTimeout(() => setSavedSuccessMsg(false), 2500);
   };
 
-  // Close overflow menu on outside click
+  // Close overflow menu on outside click & keep portal menu anchored on scroll/resize
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
       if (
@@ -93,12 +113,17 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
     };
 
     if (isOverflowOpen) {
+      updateMenuPosition();
       document.addEventListener('mousedown', handleOutsideClick);
+      window.addEventListener('resize', updateMenuPosition);
+      window.addEventListener('scroll', updateMenuPosition, true);
     }
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('resize', updateMenuPosition);
+      window.removeEventListener('scroll', updateMenuPosition, true);
     };
-  }, [isOverflowOpen]);
+  }, [isOverflowOpen, updateMenuPosition]);
 
   // Keyboard navigation for overflow menu (Esc to close)
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
@@ -110,9 +135,20 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
   }, []);
 
   return (
-    <header className="min-h-14 sm:h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 px-3 sm:px-4 py-2 sm:py-0 z-20 select-none shadow-xs text-[#0F172A] dark:text-slate-100 transition-colors overflow-x-auto">
-      {/* 2. Brand & Workflow Title - Fixed truncation & repositioned studio badge */}
+    <header className="min-h-14 sm:h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 px-3 sm:px-4 py-2 sm:py-0 z-30 select-none shadow-xs text-[#0F172A] dark:text-slate-100 transition-colors overflow-x-auto">
+      {/* 2. Back to Workflows List + Brand & Workflow Title */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 max-w-xl me-2 sm:me-4">
+        <button
+          type="button"
+          onClick={openWorkflowList}
+          aria-label="Retour à la liste des workflows"
+          title="Retour à la liste des workflows"
+          className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5 rtl:rotate-180" />
+          <span className="hidden md:inline">Workflows</span>
+        </button>
+
         <div 
           className="hidden sm:flex p-2 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-blue-500 text-white shadow-md shadow-blue-500/20 shrink-0"
           aria-hidden="true"
@@ -130,13 +166,20 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
               aria-label="Workflow Title"
               className="ty-workflow-title bg-transparent truncate focus:truncate-none focus:px-2 focus:py-0.5 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#2563EB] transition-all border-b border-transparent hover:border-slate-300 dark:hover:border-slate-700 min-w-0 max-w-full"
             />
+            <span
+              data-testid="active-version-badge"
+              className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0"
+              title="Version active du workflow (les instances en cours restent sur leur version legacy)"
+            >
+              {activeWorkflowVersion > 0 ? `v${activeWorkflowVersion}` : 'Brouillon'}
+            </span>
           </div>
           <div className="hidden sm:flex items-center gap-2 -mt-0.5">
             <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400 border border-blue-200 dark:border-blue-800 shrink-0">
               Tamam Workflow Studio
             </span>
             <span className="hidden md:inline text-[11px] text-[#475569] dark:text-slate-400 truncate font-medium">
-              Visual Workflow Designer
+              {activeWorkflowKey ? `Clé : ${activeWorkflowKey}` : 'Visual Workflow Designer'}
             </span>
           </div>
         </div>
@@ -197,7 +240,7 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
           )}
         </button>
 
-        {/* Primary Visible Button 3: Save Definition (Named Database Save) */}
+        {/* Primary Visible Button 3: Publish New Version (preserves legacy versions & running instances) */}
         <button
           onClick={handleQuickSave}
           className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border shadow-2xs transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer ${
@@ -205,10 +248,19 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
               ? 'bg-[#059669] text-white border-[#059669]' 
               : 'bg-[#EFF6FF] dark:bg-blue-950/50 text-[#2563EB] dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60'
           }`}
-          title="Save workflow definition to database as a named version"
+          title="Publier une nouvelle version (conserve l'historique des schémas et laisse les instances en cours sur leur version legacy)"
         >
           {savedSuccessMsg ? <FileCheck className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-          <span>{savedSuccessMsg ? t.toolbar.savedToDb : t.toolbar.saveDefinition}</span>
+          <span>
+            {savedSuccessMsg
+              ? `${t.toolbar.savedToDb} (v${activeWorkflowVersion})`
+              : t.toolbar.saveDefinition}
+          </span>
+          {!savedSuccessMsg && activeWorkflowKey && activeWorkflowVersion > 0 && (
+            <span className="text-[10px] font-mono font-extrabold px-1.5 py-0.2 rounded-full bg-blue-600 text-white">
+              v{activeWorkflowVersion + 1}
+            </span>
+          )}
         </button>
 
         {/* 6. Clarify auto-save status indicator in toolbar */}
@@ -267,12 +319,14 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
             )}
           </button>
 
-          {isOverflowOpen && (
+          {isOverflowOpen && menuPos && typeof document !== 'undefined' && createPortal(
             <div
               ref={overflowMenuRef}
               role="menu"
               aria-orientation="vertical"
-              className="absolute end-0 top-full mt-1.5 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 text-[#0F172A] dark:text-slate-100"
+              data-testid="toolbar-overflow-menu"
+              style={{ top: menuPos.top, left: menuPos.left }}
+              className="fixed w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-1.5 z-[9999] animate-in fade-in zoom-in-95 text-[#0F172A] dark:text-slate-100"
             >
               {/* Menu Item 1: Export JSON */}
               <button
@@ -429,7 +483,8 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({
                   </span>
                 </div>
               </button>
-            </div>
+            </div>,
+            document.body
           )}
         </div>
       </div>

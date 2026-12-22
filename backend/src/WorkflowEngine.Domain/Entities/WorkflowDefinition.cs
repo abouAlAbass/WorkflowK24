@@ -50,6 +50,20 @@ public class WorkflowDefinition
         return newVersion;
     }
 
+    public void UpdateMetadata(string name, string? description, string? category)
+    {
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            Name = name.Trim();
+        }
+        Description = description;
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            Category = category.Trim();
+        }
+        UpdatedAt = DateTime.UtcNow;
+    }
+
     public void UpdateTriggerConfig(string? triggerConfigJson, string? cronExpression)
     {
         TriggerConfigJson = string.IsNullOrWhiteSpace(triggerConfigJson) ? null : triggerConfigJson;

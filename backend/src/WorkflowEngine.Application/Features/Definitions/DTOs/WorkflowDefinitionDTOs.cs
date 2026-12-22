@@ -23,7 +23,20 @@ public record WorkflowDefinitionSummaryDto(
     string? ActiveGraphJson,
     bool HasWebhookSecret = false,
     string? CronExpression = null,
-    DateTime? LastCronTriggeredAt = null
+    DateTime? LastCronTriggeredAt = null,
+    int VersionsCount = 1
+);
+
+public record WorkflowVersionDto(
+    int VersionId,
+    int DefinitionId,
+    int VersionNumber,
+    string GraphJson,
+    bool IsActive,
+    string PublishedBy,
+    DateTime PublishedAt,
+    string? Changelog,
+    int ActiveInstancesCount = 0
 );
 
 public record WebhookSecretRotatedResult(

@@ -24,10 +24,13 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore backend/WorkflowEngine.sln
 
+      - name: Architecture gate (NetArchTest)
+        run: dotnet test backend/tests/WorkflowEngine.ArchitectureTests/WorkflowEngine.ArchitectureTests.csproj --no-restore --verbosity minimal
+
       - name: Build and run backend tests
         env:
           DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE: 'false'
-        run: dotnet test backend/WorkflowEngine.sln --verbosity minimal
+        run: dotnet test backend/WorkflowEngine.sln --no-restore --verbosity minimal
 
   frontend:
     name: Frontend (React 19 / Vite / Vitest)

@@ -11,7 +11,8 @@ public record CreateWorkflowDefinitionCommand(
     string? Description = null,
     string Category = "General",
     string? CronExpression = null,
-    string? TriggerConfigJson = null
+    string? TriggerConfigJson = null,
+    string? Changelog = null
 );
 
 public record RotateWebhookSecretCommand(string WorkflowKey);

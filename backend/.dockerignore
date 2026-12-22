@@ -1,7 +1,8 @@
 **/bin/
 **/obj/
 **/TestResults/
-tests/
+tests/*
+!tests/WorkflowEngine.ArchitectureTests/
 *.user
 *.suo
 .vs/

@@ -90,18 +90,32 @@ export interface ExecutionSlice {
 }
 
 export interface DefinitionSlice {
+  studioMode: 'list' | 'editor';
+  activeWorkflowKey: string | null;
+  activeWorkflowVersion: number;
+  activeWorkflowCategory: string;
   workflowName: string;
   workflowDescription: string;
   savedWorkflows: SavedWorkflowRecord[];
   smartObjects: SmartObjectEntity[];
   smartObjectData: Record<string, SmartObjectRecord[]>;
 
+  openWorkflowList: () => void;
+  createNewWorkflow: (options?: {
+    name?: string;
+    description?: string;
+    category?: string;
+    templateKey?: 'onboarding' | 'expense' | 'itAccess' | 'empty';
+  }) => void;
+  editWorkflow: (id: string) => void;
   setWorkflowName: (name: string) => void;
   setWorkflowDescription: (desc: string) => void;
+  setActiveWorkflowCategory: (category: string) => void;
   loadTemplate: (templateKey: 'onboarding' | 'expense' | 'itAccess' | 'empty') => void;
   exportWorkflowJson: () => WorkflowSchema;
   importWorkflowJson: (schema: WorkflowSchema) => void;
-  saveWorkflowToDb: (customName?: string) => SavedWorkflowRecord;
+  saveWorkflowToDb: (customName?: string, changelog?: string) => SavedWorkflowRecord;
+  publishNewVersion: (changelog?: string) => Promise<SavedWorkflowRecord>;
   loadWorkflowFromDb: (id: string) => void;
   deleteWorkflowFromDb: (id: string) => void;
   validateWorkflow: () => ValidationIssue[];

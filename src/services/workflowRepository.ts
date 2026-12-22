@@ -1,5 +1,6 @@
 import type {
   SavedWorkflowRecord,
+  WorkflowVersionRecord,
   WorkflowInstance,
   ActionItemTask,
   SmartObjectEntity,
@@ -84,7 +85,8 @@ export interface WorkflowRepository {
 
   // Workflow Definitions
   getDefinitions(): Promise<SavedWorkflowRecord[]>;
-  saveDefinition(record: SavedWorkflowRecord): Promise<void>;
+  getDefinitionVersions?(workflowKey: string): Promise<WorkflowVersionRecord[]>;
+  saveDefinition(record: SavedWorkflowRecord, changelog?: string): Promise<void>;
   deleteDefinition(id: string): Promise<void>;
   rotateWebhookSecret(workflowKey: string): Promise<WebhookSecretRotatedResponse>;
 

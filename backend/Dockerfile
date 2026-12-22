@@ -9,11 +9,19 @@ COPY src/WorkflowEngine.Domain/WorkflowEngine.Domain.csproj src/WorkflowEngine.D
 COPY src/WorkflowEngine.Application/WorkflowEngine.Application.csproj src/WorkflowEngine.Application/
 COPY src/WorkflowEngine.Infrastructure/WorkflowEngine.Infrastructure.csproj src/WorkflowEngine.Infrastructure/
 COPY src/WorkflowEngine.Api/WorkflowEngine.Api.csproj src/WorkflowEngine.Api/
+COPY tests/WorkflowEngine.ArchitectureTests/WorkflowEngine.ArchitectureTests.csproj tests/WorkflowEngine.ArchitectureTests/
 
-RUN dotnet restore src/WorkflowEngine.Api/WorkflowEngine.Api.csproj
+RUN dotnet restore tests/WorkflowEngine.ArchitectureTests/WorkflowEngine.ArchitectureTests.csproj
 
-# Copy full source and publish release build
+# Copy full source + architecture tests, enforce NetArchTest gate before publish
 COPY src/ src/
+COPY tests/WorkflowEngine.ArchitectureTests/ tests/WorkflowEngine.ArchitectureTests/
+
+RUN dotnet test tests/WorkflowEngine.ArchitectureTests/WorkflowEngine.ArchitectureTests.csproj \
+    -c Release \
+    --no-restore \
+    --verbosity minimal
+
 RUN dotnet publish src/WorkflowEngine.Api/WorkflowEngine.Api.csproj \
     -c Release \
     -o /app/publish \

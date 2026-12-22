@@ -1,5 +1,6 @@
 import type {
   SavedWorkflowRecord,
+  WorkflowVersionRecord,
   WorkflowInstance,
   ActionItemTask,
   SmartObjectEntity,
@@ -240,6 +241,10 @@ export class HttpWorkflowRepository implements WorkflowRepository {
       id: d.workflowKey,
       name: d.name,
       savedAt: d.updatedAt,
+      activeVersionNumber: d.activeVersionNumber ?? 1,
+      versionsCount: d.versionsCount ?? (d.activeVersionNumber || 1),
+      category: d.category || 'General',
+      description: d.description || '',
       schema: d.activeGraphJson ? JSON.parse(d.activeGraphJson) : {
         id: d.workflowKey,
         name: d.name,
@@ -253,14 +258,26 @@ export class HttpWorkflowRepository implements WorkflowRepository {
     }));
   }
 
-  async saveDefinition(record: SavedWorkflowRecord): Promise<void> {
+  async getDefinitionVersions(workflowKey: string): Promise<WorkflowVersionRecord[]> {
+    const response = await fetch(`${this.baseUrl}/definitions/${encodeURIComponent(workflowKey)}/versions`, {
+      headers: this.getHeaders()
+    });
+    if (!response.ok) {
+      if (response.status === 404) return [];
+      throw new Error(`Failed to fetch versions for '${workflowKey}': ${response.statusText}`);
+    }
+    return await response.json();
+  }
+
+  async saveDefinition(record: SavedWorkflowRecord, changelog?: string): Promise<void> {
     const payload = {
       workflowKey: record.id,
       name: record.name,
       graphJson: JSON.stringify(record.schema),
       createdBy: this.authSession?.user?.email || 'admin@corp.internal',
-      description: record.schema.description || '',
-      category: 'General'
+      description: record.description ?? record.schema.description ?? '',
+      category: record.category || 'General',
+      changelog: changelog || null
     };
 
     const response = await fetch(`${this.baseUrl}/definitions`, {

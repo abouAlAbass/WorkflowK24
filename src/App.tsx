@@ -10,6 +10,7 @@ import { AnalyticsView } from './components/views/AnalyticsView';
 import { UsersView } from './components/views/UsersView';
 import { SettingsView } from './components/views/SettingsView';
 import { HeaderToolbar } from './components/header/HeaderToolbar';
+import { WorkflowStudioListView } from './components/views/WorkflowStudioListView';
 import { NodePalette } from './components/palette/NodePalette';
 import { WorkflowCanvas } from './components/canvas/WorkflowCanvas';
 import { ConfigDrawer } from './components/sidebar/ConfigDrawer';
@@ -40,6 +41,7 @@ export function App() {
   const [isMobileDesignerBannerDismissed, setIsMobileDesignerBannerDismissed] = useState(false);
   
   const currentTab = useWorkflowStore((state) => state.currentTab);
+  const studioMode = useWorkflowStore((state) => state.studioMode);
   const isModeModalOpen = useWorkflowStore((state) => state.isModeModalOpen);
   const openModeModal = useWorkflowStore((state) => state.openModeModal);
   const closeModeModal = useWorkflowStore((state) => state.closeModeModal);
@@ -107,6 +109,13 @@ export function App() {
         return <ServicePortalView />;
 
       case 'designer':
+        if (studioMode === 'list') {
+          return (
+            <WorkflowStudioListView
+              onOpenPackageModal={() => setIsPackageModalOpen(true)}
+            />
+          );
+        }
         return (
           <div className="flex-1 flex flex-col overflow-hidden relative">
             <HeaderToolbar

@@ -1,5 +1,6 @@
 import type {
   SavedWorkflowRecord,
+  WorkflowVersionRecord,
   WorkflowInstance,
   ActionItemTask,
   SmartObjectEntity,
@@ -287,10 +288,65 @@ export class InMemoryWorkflowRepository implements WorkflowRepository {
     }
   }
 
-  async saveDefinition(record: SavedWorkflowRecord): Promise<void> {
+  async getDefinitionVersions(workflowKey: string): Promise<WorkflowVersionRecord[]> {
+    const all = await this.getDefinitions();
+    const found = all.find(w => w.id === workflowKey);
+    if (!found) return [];
+    if (found.versions && found.versions.length > 0) {
+      return [...found.versions].sort((a, b) => b.versionNumber - a.versionNumber);
+    }
+    return [
+      {
+        versionId: 1,
+        versionNumber: found.activeVersionNumber || 1,
+        graphJson: JSON.stringify(found.schema),
+        isActive: true,
+        publishedBy: 'demo@tamam.local',
+        publishedAt: found.savedAt,
+        changelog: 'Initial version',
+        activeInstancesCount: 0
+      }
+    ];
+  }
+
+  async saveDefinition(record: SavedWorkflowRecord, changelog?: string): Promise<void> {
     const current = await this.getDefinitions();
+    const existing = current.find(w => w.id === record.id);
+    const prevVersions: WorkflowVersionRecord[] = existing?.versions && existing.versions.length > 0
+      ? existing.versions.map(v => ({ ...v, isActive: false }))
+      : existing
+        ? [{
+            versionId: 1,
+            versionNumber: existing.activeVersionNumber || 1,
+            graphJson: JSON.stringify(existing.schema),
+            isActive: false,
+            publishedBy: 'demo@tamam.local',
+            publishedAt: existing.savedAt,
+            changelog: 'Initial version',
+            activeInstancesCount: 0
+          }]
+        : [];
+    const nextVersionNumber = prevVersions.length > 0
+      ? Math.max(...prevVersions.map(v => v.versionNumber)) + 1
+      : (record.activeVersionNumber || 1);
+    const newVersion: WorkflowVersionRecord = {
+      versionId: nextVersionNumber,
+      versionNumber: nextVersionNumber,
+      graphJson: JSON.stringify(record.schema),
+      isActive: true,
+      publishedBy: 'demo@tamam.local',
+      publishedAt: new Date().toISOString(),
+      changelog: changelog || 'Version published via Visual Designer',
+      activeInstancesCount: 0
+    };
+    const merged: SavedWorkflowRecord = {
+      ...record,
+      activeVersionNumber: nextVersionNumber,
+      versionsCount: prevVersions.length + 1,
+      versions: [newVersion, ...prevVersions]
+    };
     const index = current.findIndex(w => w.id === record.id);
-    const updated = index >= 0 ? current.map((w, i) => i === index ? record : w) : [record, ...current];
+    const updated = index >= 0 ? current.map((w, i) => i === index ? merged : w) : [merged, ...current];
     localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(updated));
   }
 
