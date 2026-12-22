@@ -28,14 +28,14 @@ export const landingFr: LandingTranslations = {
     closeMenu: 'Fermer le menu de navigation',
   },
   hero: {
-    eyebrow: 'BPM Souverain · Algérie & MENA',
+    eyebrow: 'BPM Souverain · Algérie',
     // Options de titre (FR) :
     // 1. Divisez vos délais de validation par 4, sur vos propres serveurs.
     // 2. L’alternative souveraine à Power Platform : workflows visuels et formulaires déployés en quelques jours.
     // 3. Reprenez le contrôle de vos processus métiers : zéro dépendance cloud, facturation en Dinars.
     headline: 'Divisez vos délais de validation par 4, sur vos propres serveurs.',
     subheadline:
-      'L’alternative souveraine On-Premise à Microsoft Power Platform et aux outils d’automatisation Cloud pour l’Algérie et la région MENA. Déploiement Docker simple, interface conviviale trilingue, import/export de packages, piste d’audit complète et base de données simple (PostgreSQL ou SQL Server) — facturée en DZD.',
+      'L’alternative souveraine On-Premise à Microsoft Power Platform et aux outils d’automatisation Cloud pour l’Algérie. Déploiement Docker simple, interface conviviale trilingue, import/export de packages, piste d’audit complète et base de données simple (PostgreSQL ou SQL Server) — facturée en DZD.',
     ctaDemo: 'Voir la démo live',
     ctaStart: 'Démarrer',
     highlights: [

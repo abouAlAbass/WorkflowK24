@@ -28,14 +28,14 @@ export const landingEn: LandingTranslations = {
     closeMenu: 'Close navigation menu',
   },
   hero: {
-    eyebrow: 'Sovereign Enterprise BPM · Algeria & MENA',
+    eyebrow: 'Sovereign Enterprise BPM · Algeria',
     // Headline options (EN):
     // 1. Cut approval cycles from weeks to hours—deployed on your own servers.
     // 2. Replace costly cloud BPM with a sovereign workflow engine built for MENA.
     // 3. Ship auditable approvals and smart forms in days, with 100% local data control.
     headline: 'Cut approval cycles from weeks to hours—deployed on your own servers.',
     subheadline:
-      'The sovereign on-premise alternative to Microsoft Power Platform and cloud-only automation for Algeria and MENA. Easy Docker deployment, a friendly trilingual UI, SHA-256 package import/export, full audit trails, and a simple PostgreSQL or SQL Server database—billed in DZD.',
+      'The sovereign on-premise alternative to Microsoft Power Platform and cloud-only automation for Algeria. Easy Docker deployment, a friendly trilingual UI, SHA-256 package import/export, full audit trails, and a simple PostgreSQL or SQL Server database—billed in DZD.',
     ctaDemo: 'View live demo',
     ctaStart: 'Get started',
     highlights: [
